@@ -7,6 +7,7 @@ import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
 import LearnPQC from "./pages/LearnPQC";
 import QuantumSimulator from "./pages/QuantumSimulator";
+import PasswordManager from "./pages/PasswordManager";
 
 
 function Router() {
@@ -15,6 +16,7 @@ function Router() {
       <Route path={"/"} component={Home} />
       <Route path={"/learn"} component={LearnPQC} />
       <Route path={"/simulator"} component={QuantumSimulator} />
+      <Route path={"/manager"} component={PasswordManager} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />

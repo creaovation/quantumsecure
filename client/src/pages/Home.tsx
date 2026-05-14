@@ -10,7 +10,7 @@
  */
 
 import { useState, useEffect } from 'react';
-import { Copy, RefreshCw, Lock, AlertTriangle, CheckCircle, Zap, Shield, History, BookOpen, Eye, EyeOff } from 'lucide-react';
+import { Copy, RefreshCw, Lock, AlertTriangle, CheckCircle, Zap, Shield, History, BookOpen, Eye, EyeOff, Vault } from 'lucide-react';
 import { Link } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -129,7 +129,16 @@ export default function Home() {
                 Is your password ready for the quantum era? Check your password privately in your browser and generate a stronger one.
               </p>
             </div>
-            <div className="flex gap-2 ml-4 flex-shrink-0">
+            <div className="flex gap-2 ml-4 flex-shrink-0 flex-wrap">
+              <Link href="/manager">
+                <Button
+                  variant="outline"
+                  className="border-green-400/50 text-green-300 hover:bg-green-400/10"
+                >
+                  <Vault className="w-4 h-4 mr-2" />
+                  Manager
+                </Button>
+              </Link>
               <Link href="/simulator">
                 <Button
                   variant="outline"
