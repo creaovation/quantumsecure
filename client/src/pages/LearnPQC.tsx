@@ -1,507 +1,238 @@
 /**
- * Learn Post-Quantum Cryptography
+ * Learn PQC — NIST Post-Quantum Standards
  * 
- * Interactive educational section explaining NIST's finalized post-quantum
- * cryptography algorithms with visual comparisons to classical RSA.
+ * Design: Editorial warmth, Instrument Serif headings, warm cream bg.
+ * Expandable algorithm cards, comparison table, key insight.
  */
 
 import { useState } from 'react';
-import { ChevronDown, ChevronUp, Zap, Shield, Lock, TrendingDown, TrendingUp } from 'lucide-react';
-import { Card } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, LineChart, Line } from 'recharts';
+import { Link } from 'wouter';
+import { ArrowLeft, ChevronDown, ChevronUp } from 'lucide-react';
 
-interface AlgorithmDetail {
+interface Algorithm {
   name: string;
-  category: 'encryption' | 'signature' | 'signature_stateless';
-  nistName: string;
+  fips: string;
   fullName: string;
+  type: string;
+  color: string;
   description: string;
   keySize: string;
   signatureSize: string;
   speed: string;
-  security: string;
   useCases: string[];
   advantages: string[];
   disadvantages: string[];
 }
 
-const algorithms: AlgorithmDetail[] = [
+const algorithms: Algorithm[] = [
   {
     name: 'ML-KEM',
-    category: 'encryption',
-    nistName: 'FIPS 203',
+    fips: 'FIPS 203',
     fullName: 'Module-Lattice-Based Key-Encapsulation Mechanism',
-    description: 'A key encapsulation mechanism (KEM) for establishing shared secrets between parties. Replaces RSA and Elliptic Curve Diffie-Hellman for key exchange.',
+    type: 'Key Exchange',
+    color: 'oklch(0.55 0.15 260)',
+    description: 'Replaces RSA and Elliptic Curve Diffie-Hellman for establishing shared secrets between parties.',
     keySize: '768 bytes (public), 2400 bytes (private)',
     signatureSize: 'N/A (KEM)',
-    speed: 'Fast (~1-2ms)',
-    security: '256-bit post-quantum security',
-    useCases: [
-      'TLS/SSL handshakes',
-      'VPN key exchange',
-      'Secure messaging',
-      'Hybrid encryption systems',
-    ],
-    advantages: [
-      'Quantum-resistant based on lattice problems',
-      'Relatively small key sizes compared to other PQC',
-      'Fast key generation and encapsulation',
-      'Well-studied mathematical foundation',
-    ],
-    disadvantages: [
-      'Larger keys than classical RSA',
-      'Relatively new (standardized 2024)',
-      'Requires careful implementation',
-    ],
+    speed: '~1-2ms',
+    useCases: ['TLS/SSL handshakes', 'VPN key exchange', 'Secure messaging', 'Hybrid encryption'],
+    advantages: ['Relatively small key sizes', 'Fast key generation', 'Well-studied lattice math', 'Quantum-resistant'],
+    disadvantages: ['Larger keys than classical RSA', 'Relatively new (2024)', 'Careful implementation needed'],
   },
   {
     name: 'ML-DSA',
-    category: 'signature',
-    nistName: 'FIPS 204',
+    fips: 'FIPS 204',
     fullName: 'Module-Lattice-Based Digital Signature Algorithm',
-    description: 'A digital signature algorithm for authentication and non-repudiation. Replaces RSA signatures and ECDSA for signing documents and messages.',
+    type: 'Digital Signatures',
+    color: 'oklch(0.65 0.18 145)',
+    description: 'Replaces RSA signatures and ECDSA for authentication and non-repudiation.',
     keySize: '1312 bytes (public), 2560 bytes (private)',
     signatureSize: '2420 bytes',
-    speed: 'Moderate (~5-10ms)',
-    security: '256-bit post-quantum security',
-    useCases: [
-      'Code signing',
-      'Certificate authorities',
-      'Document authentication',
-      'Blockchain transactions',
-    ],
-    advantages: [
-      'Deterministic signatures (no randomness needed)',
-      'Strong security guarantees',
-      'Suitable for long-term archival',
-      'Lattice-based resistance to quantum attacks',
-    ],
-    disadvantages: [
-      'Larger signatures than RSA-2048',
-      'Slower than RSA for verification',
-      'Requires more computational resources',
-    ],
+    speed: '~5-10ms',
+    useCases: ['Code signing', 'Certificate authorities', 'Document authentication', 'Blockchain'],
+    advantages: ['Deterministic signatures', 'Strong security guarantees', 'Suitable for archival', 'Lattice-based'],
+    disadvantages: ['Larger signatures than RSA-2048', 'Slower verification', 'More computational resources'],
   },
   {
     name: 'SLH-DSA',
-    category: 'signature_stateless',
-    nistName: 'FIPS 205',
+    fips: 'FIPS 205',
     fullName: 'Stateless Hash-Based Digital Signature Algorithm',
-    description: 'A stateless hash-based signature algorithm providing the highest security guarantees. Uses only cryptographic hash functions, making it extremely conservative.',
+    type: 'Digital Signatures (Conservative)',
+    color: 'oklch(0.72 0.16 50)',
+    description: 'Uses only cryptographic hash functions, providing the highest security confidence with minimal assumptions.',
     keySize: '32 bytes (public), 64 bytes (private)',
-    signatureSize: '2144 bytes (SHA-256)',
-    speed: 'Slow (~100-200ms)',
-    security: '256-bit security (hash-based)',
-    useCases: [
-      'High-security applications',
-      'Government/military use',
-      'Long-term archival',
-      'Post-quantum certificate authorities',
-    ],
-    advantages: [
-      'Provably secure (only depends on hash functions)',
-      'Smallest private key size',
-      'Highest security confidence',
-      'No new mathematical assumptions',
-    ],
-    disadvantages: [
-      'Largest signatures (2144 bytes)',
-      'Slowest signature generation',
-      'Not practical for high-volume signing',
-      'Requires careful random number generation',
-    ],
+    signatureSize: '2144 bytes',
+    speed: '~100-200ms',
+    useCases: ['High-security applications', 'Government/military', 'Long-term archival', 'Post-quantum CAs'],
+    advantages: ['Provably secure (hash-only)', 'Smallest key size', 'Highest confidence', 'No new math assumptions'],
+    disadvantages: ['Largest signatures', 'Slowest generation', 'Not practical for high-volume', 'Careful RNG needed'],
   },
 ];
 
 const comparisonData = [
-  {
-    algorithm: 'RSA-2048',
-    publicKey: 294,
-    privateKey: 1704,
-    signature: 256,
-    quantumSafe: false,
-  },
-  {
-    algorithm: 'ECDSA-256',
-    publicKey: 65,
-    privateKey: 32,
-    signature: 64,
-    quantumSafe: false,
-  },
-  {
-    algorithm: 'ML-KEM-768',
-    publicKey: 1184,
-    privateKey: 2400,
-    signature: 0,
-    quantumSafe: true,
-  },
-  {
-    algorithm: 'ML-DSA-65',
-    publicKey: 1312,
-    privateKey: 2560,
-    signature: 2420,
-    quantumSafe: true,
-  },
-  {
-    algorithm: 'SLH-DSA-SHA256',
-    publicKey: 32,
-    privateKey: 64,
-    signature: 2144,
-    quantumSafe: true,
-  },
-];
-
-const securityTimeline = [
-  { year: 2024, rsa: 100, mlkem: 100, mlkemQuantum: 0 },
-  { year: 2030, rsa: 100, mlkem: 100, mlkemQuantum: 0 },
-  { year: 2040, rsa: 0, mlkem: 100, mlkemQuantum: 100 },
-  { year: 2050, rsa: 0, mlkem: 100, mlkemQuantum: 100 },
+  { name: 'RSA-2048', pubKey: 294, privKey: 1704, sig: 256, safe: false },
+  { name: 'ECDSA-256', pubKey: 65, privKey: 32, sig: 64, safe: false },
+  { name: 'ML-KEM-768', pubKey: 1184, privKey: 2400, sig: 0, safe: true },
+  { name: 'ML-DSA-65', pubKey: 1312, privKey: 2560, sig: 2420, safe: true },
+  { name: 'SLH-DSA', pubKey: 32, privKey: 64, sig: 2144, safe: true },
 ];
 
 export default function LearnPQC() {
-  const [expandedAlgo, setExpandedAlgo] = useState<string | null>('ML-KEM');
-  const [selectedCategory, setSelectedCategory] = useState<'all' | 'encryption' | 'signature' | 'signature_stateless'>('all');
-
-  const filteredAlgorithms = selectedCategory === 'all' 
-    ? algorithms 
-    : algorithms.filter(algo => algo.category === selectedCategory);
+  const [expanded, setExpanded] = useState<string>('ML-KEM');
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#0a0e27] via-[#0f1419] to-[#1a1f2e]">
-      {/* Background lattice */}
-      <div className="fixed inset-0 opacity-10 pointer-events-none">
-        <svg className="w-full h-full" viewBox="0 0 1200 800">
-          <defs>
-            <pattern id="lattice" x="0" y="0" width="100" height="100" patternUnits="userSpaceOnUse">
-              <path d="M 0 0 L 100 100 M 100 0 L 0 100" stroke="#00d9ff" strokeWidth="1" opacity="0.3" />
-            </pattern>
-          </defs>
-          <rect width="1200" height="800" fill="url(#lattice)" />
-        </svg>
-      </div>
+    <div className="min-h-screen" style={{ background: 'oklch(0.985 0.003 80)' }}>
+      {/* Nav */}
+      <nav className="fixed top-0 left-0 right-0 z-50" style={{ background: 'oklch(0.985 0.003 80 / 0.85)', backdropFilter: 'blur(12px)', borderBottom: '1px solid oklch(0.92 0.005 80)' }}>
+        <div className="max-w-[1120px] mx-auto px-6 h-16 flex items-center gap-4">
+          <Link href="/" className="transition-colors" style={{ color: 'oklch(0.55 0.015 260)' }}>
+            <ArrowLeft className="w-4 h-4" />
+          </Link>
+          <span className="text-[14px] font-semibold tracking-tight" style={{ color: 'oklch(0.18 0.02 260)' }}>NIST Post-Quantum Standards</span>
+        </div>
+      </nav>
 
-      {/* Main content */}
-      <div className="relative z-10 min-h-screen flex flex-col p-4 md:p-8">
-        <div className="w-full max-w-6xl mx-auto">
+      <div className="pt-32 pb-20 px-6">
+        <div className="max-w-[900px] mx-auto">
           {/* Header */}
-          <div className="text-center mb-12">
-            <div className="flex items-center justify-center gap-3 mb-4">
-              <Zap className="w-8 h-8 text-cyan-400" />
-              <h1 className="text-4xl md:text-5xl font-bold text-white tracking-tight">
-                Post-Quantum Cryptography
-              </h1>
-            </div>
-            <p className="text-lg text-gray-300 max-w-3xl mx-auto">
-              Understand NIST's finalized post-quantum cryptography algorithms and how they protect against quantum computers. Learn the difference between ML-KEM, ML-DSA, and SLH-DSA.
+          <div className="mb-16">
+            <p className="text-[13px] font-medium tracking-wide mb-4" style={{ color: 'oklch(0.55 0.15 260)' }}>FIPS 203 · 204 · 205</p>
+            <h1 className="leading-[1.05] tracking-tight" style={{ fontFamily: '"Instrument Serif", Georgia, serif', color: 'oklch(0.15 0.02 260)', fontSize: 'clamp(2rem, 4vw, 3rem)' }}>
+              Post-Quantum <em style={{ fontStyle: 'italic', color: 'oklch(0.55 0.15 260)' }}>Cryptography</em>
+            </h1>
+            <p className="mt-5 text-[15px] leading-[1.7] max-w-[600px]" style={{ color: 'oklch(0.45 0.015 260)' }}>
+              In August 2024, NIST released three finalized standards designed to withstand attacks from quantum computers. These algorithms protect against the "Harvest Now, Decrypt Later" threat.
             </p>
           </div>
 
-          {/* Introduction */}
-          <Card className="backdrop-blur-md bg-white/10 border border-white/20 p-8 rounded-xl shadow-2xl mb-12">
-            <h2 className="text-2xl font-bold text-white mb-6 flex items-center gap-2">
-              <Shield className="w-6 h-6 text-cyan-400" />
-              Why Post-Quantum Cryptography?
-            </h2>
-            <div className="grid md:grid-cols-2 gap-8">
-              <div>
-                <h3 className="text-lg font-semibold text-cyan-300 mb-3">The Quantum Threat</h3>
-                <p className="text-gray-300 mb-4">
-                  Quantum computers can break RSA and ECDSA encryption by solving the integer factorization and discrete logarithm problems in polynomial time using Shor's algorithm.
-                </p>
-                <p className="text-gray-300">
-                  A 2048-bit RSA key that would take classical computers billions of years to break could be compromised by a sufficiently powerful quantum computer in hours.
-                </p>
-              </div>
-              <div>
-                <h3 className="text-lg font-semibold text-purple-300 mb-3">The PQC Solution</h3>
-                <p className="text-gray-300 mb-4">
-                  Post-quantum cryptography algorithms are based on mathematical problems that are believed to be hard for both classical and quantum computers to solve.
-                </p>
-                <p className="text-gray-300">
-                  NIST standardized three families: lattice-based (ML-KEM, ML-DSA) and hash-based (SLH-DSA) algorithms in 2024.
-                </p>
-              </div>
+          {/* Algorithms */}
+          <div className="mb-16">
+            <div className="flex items-center gap-2 mb-6">
+              <div className="w-2 h-2 rounded-full" style={{ background: 'oklch(0.55 0.15 260)' }} />
+              <span className="text-[12px] font-semibold uppercase tracking-[0.12em]" style={{ color: 'oklch(0.50 0.015 260)' }}>The Three Standards</span>
             </div>
-          </Card>
-
-          {/* Security Timeline */}
-          <Card className="backdrop-blur-md bg-white/10 border border-white/20 p-8 rounded-xl shadow-2xl mb-12">
-            <h2 className="text-2xl font-bold text-white mb-6">Security Timeline</h2>
-            <p className="text-gray-300 mb-6">
-              RSA security is expected to degrade as quantum computers advance. Post-quantum algorithms remain secure.
-            </p>
-            <ResponsiveContainer width="100%" height={300}>
-              <LineChart data={securityTimeline}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
-                <XAxis dataKey="year" stroke="#9ca3af" />
-                <YAxis stroke="#9ca3af" label={{ value: 'Security Level (%)', angle: -90, position: 'insideLeft' }} />
-                <Tooltip 
-                  contentStyle={{ backgroundColor: '#1a1f2e', border: '1px solid rgba(255,255,255,0.2)' }}
-                  labelStyle={{ color: '#e5e7eb' }}
-                />
-                <Legend />
-                <Line 
-                  type="monotone" 
-                  dataKey="rsa" 
-                  stroke="#ff3b30" 
-                  name="RSA-2048 (Classical)"
-                  strokeWidth={2}
-                  dot={{ fill: '#ff3b30' }}
-                />
-                <Line 
-                  type="monotone" 
-                  dataKey="mlkem" 
-                  stroke="#00d9ff" 
-                  name="ML-KEM (Classical)"
-                  strokeWidth={2}
-                  dot={{ fill: '#00d9ff' }}
-                />
-                <Line 
-                  type="monotone" 
-                  dataKey="mlkemQuantum" 
-                  stroke="#7c3aed" 
-                  name="ML-KEM (vs Quantum)"
-                  strokeWidth={2}
-                  dot={{ fill: '#7c3aed' }}
-                  strokeDasharray="5 5"
-                />
-              </LineChart>
-            </ResponsiveContainer>
-          </Card>
-
-          {/* Algorithm Comparison */}
-          <Card className="backdrop-blur-md bg-white/10 border border-white/20 p-8 rounded-xl shadow-2xl mb-12">
-            <h2 className="text-2xl font-bold text-white mb-6">Key Size Comparison</h2>
-            <p className="text-gray-300 mb-6">
-              Post-quantum algorithms require larger keys than classical cryptography, but offer quantum resistance.
-            </p>
-            <ResponsiveContainer width="100%" height={300}>
-              <BarChart data={comparisonData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
-                <XAxis dataKey="algorithm" stroke="#9ca3af" angle={-45} textAnchor="end" height={80} />
-                <YAxis stroke="#9ca3af" label={{ value: 'Size (bytes)', angle: -90, position: 'insideLeft' }} />
-                <Tooltip 
-                  contentStyle={{ backgroundColor: '#1a1f2e', border: '1px solid rgba(255,255,255,0.2)' }}
-                  labelStyle={{ color: '#e5e7eb' }}
-                />
-                <Legend />
-                <Bar dataKey="publicKey" fill="#00d9ff" name="Public Key" />
-                <Bar dataKey="privateKey" fill="#7c3aed" name="Private Key" />
-                <Bar dataKey="signature" fill="#ff9500" name="Signature" />
-              </BarChart>
-            </ResponsiveContainer>
-          </Card>
-
-          {/* Algorithm Details */}
-          <div className="mb-12">
-            <div className="flex gap-3 mb-6 flex-wrap">
-              <Button
-                onClick={() => setSelectedCategory('all')}
-                variant={selectedCategory === 'all' ? 'default' : 'outline'}
-                className={selectedCategory === 'all' ? 'bg-cyan-500 hover:bg-cyan-600' : 'border-cyan-400/50 text-cyan-300'}
-              >
-                All Algorithms
-              </Button>
-              <Button
-                onClick={() => setSelectedCategory('encryption')}
-                variant={selectedCategory === 'encryption' ? 'default' : 'outline'}
-                className={selectedCategory === 'encryption' ? 'bg-cyan-500 hover:bg-cyan-600' : 'border-cyan-400/50 text-cyan-300'}
-              >
-                Key Encapsulation (KEM)
-              </Button>
-              <Button
-                onClick={() => setSelectedCategory('signature')}
-                variant={selectedCategory === 'signature' ? 'default' : 'outline'}
-                className={selectedCategory === 'signature' ? 'bg-cyan-500 hover:bg-cyan-600' : 'border-cyan-400/50 text-cyan-300'}
-              >
-                Digital Signatures
-              </Button>
-              <Button
-                onClick={() => setSelectedCategory('signature_stateless')}
-                variant={selectedCategory === 'signature_stateless' ? 'default' : 'outline'}
-                className={selectedCategory === 'signature_stateless' ? 'bg-cyan-500 hover:bg-cyan-600' : 'border-cyan-400/50 text-cyan-300'}
-              >
-                Hash-Based Signatures
-              </Button>
-            </div>
-
-            <div className="space-y-4">
-              {filteredAlgorithms.map((algo) => (
-                <Card
-                  key={algo.name}
-                  className="backdrop-blur-md bg-white/10 border border-white/20 p-6 rounded-xl cursor-pointer hover:bg-white/15 transition-colors"
-                  onClick={() => setExpandedAlgo(expandedAlgo === algo.name ? null : algo.name)}
-                >
-                  <div className="flex items-start justify-between">
-                    <div className="flex-1">
-                      <div className="flex items-center gap-3 mb-2">
-                        <h3 className="text-xl font-bold text-cyan-300">{algo.name}</h3>
-                        <span className="text-xs px-2 py-1 bg-purple-500/20 text-purple-300 rounded border border-purple-500/30">
-                          {algo.nistName}
-                        </span>
+            <div className="space-y-3">
+              {algorithms.map(algo => (
+                <div key={algo.name} className="rounded-2xl overflow-hidden" style={{ background: 'oklch(1 0 0)', border: '1px solid oklch(0.92 0.005 80)' }}>
+                  <button
+                    onClick={() => setExpanded(expanded === algo.name ? '' : algo.name)}
+                    className="w-full flex items-center justify-between p-6 text-left transition-colors"
+                  >
+                    <div className="flex items-center gap-4">
+                      <div className="w-3 h-3 rounded-full flex-shrink-0" style={{ background: algo.color }} />
+                      <div>
+                        <div className="flex items-baseline gap-2">
+                          <span className="text-[16px] font-bold" style={{ color: 'oklch(0.18 0.02 260)' }}>{algo.name}</span>
+                          <span className="text-[11px] font-medium" style={{ color: 'oklch(0.55 0.015 260)' }}>{algo.fips}</span>
+                        </div>
+                        <p className="text-[12px] mt-0.5" style={{ color: 'oklch(0.50 0.015 260)' }}>{algo.type}</p>
                       </div>
-                      <p className="text-gray-300 mb-3">{algo.fullName}</p>
-                      <p className="text-sm text-gray-400">{algo.description}</p>
                     </div>
-                    <div className="flex-shrink-0 ml-4">
-                      {expandedAlgo === algo.name ? (
-                        <ChevronUp className="w-6 h-6 text-cyan-400" />
-                      ) : (
-                        <ChevronDown className="w-6 h-6 text-gray-400" />
-                      )}
-                    </div>
-                  </div>
+                    {expanded === algo.name
+                      ? <ChevronUp className="w-4 h-4" style={{ color: 'oklch(0.55 0.015 260)' }} />
+                      : <ChevronDown className="w-4 h-4" style={{ color: 'oklch(0.55 0.015 260)' }} />
+                    }
+                  </button>
 
-                  {/* Expanded details */}
-                  {expandedAlgo === algo.name && (
-                    <div className="mt-6 pt-6 border-t border-white/10 space-y-6">
-                      {/* Key specs */}
-                      <div className="grid md:grid-cols-2 gap-4">
-                        <div className="bg-white/5 rounded-lg p-4 border border-white/10">
-                          <p className="text-xs text-gray-400 mb-1">Public Key Size</p>
-                          <p className="text-lg font-mono font-semibold text-cyan-300">{algo.keySize.split(',')[0]}</p>
-                        </div>
-                        <div className="bg-white/5 rounded-lg p-4 border border-white/10">
-                          <p className="text-xs text-gray-400 mb-1">Speed</p>
-                          <p className="text-lg font-semibold text-green-300">{algo.speed}</p>
-                        </div>
-                        <div className="bg-white/5 rounded-lg p-4 border border-white/10">
-                          <p className="text-xs text-gray-400 mb-1">Security Level</p>
-                          <p className="text-lg font-semibold text-purple-300">{algo.security}</p>
-                        </div>
-                        <div className="bg-white/5 rounded-lg p-4 border border-white/10">
-                          <p className="text-xs text-gray-400 mb-1">Signature Size</p>
-                          <p className="text-lg font-mono font-semibold text-orange-300">{algo.signatureSize}</p>
-                        </div>
+                  {expanded === algo.name && (
+                    <div className="px-6 pb-6 pt-2" style={{ borderTop: '1px solid oklch(0.94 0.005 80)' }}>
+                      <p className="text-[13px] leading-[1.7] mb-6" style={{ color: 'oklch(0.40 0.015 260)' }}>{algo.description}</p>
+
+                      {/* Specs */}
+                      <div className="grid grid-cols-3 gap-3 mb-6">
+                        {[
+                          { label: 'Key Size', value: algo.keySize },
+                          { label: 'Signature', value: algo.signatureSize },
+                          { label: 'Speed', value: algo.speed },
+                        ].map(spec => (
+                          <div key={spec.label} className="p-3.5 rounded-xl" style={{ background: 'oklch(0.96 0.005 80)' }}>
+                            <p className="text-[10px] font-medium uppercase tracking-[0.1em]" style={{ color: 'oklch(0.55 0.015 260)' }}>{spec.label}</p>
+                            <p className="text-[12px] font-semibold mt-1.5" style={{ color: 'oklch(0.25 0.02 260)' }}>{spec.value}</p>
+                          </div>
+                        ))}
                       </div>
 
                       {/* Use cases */}
-                      <div>
-                        <h4 className="font-semibold text-white mb-3 flex items-center gap-2">
-                          <Lock className="w-4 h-4 text-cyan-400" />
-                          Use Cases
-                        </h4>
-                        <ul className="grid md:grid-cols-2 gap-2">
-                          {algo.useCases.map((useCase) => (
-                            <li key={useCase} className="text-sm text-gray-300 flex items-start gap-2">
-                              <span className="text-cyan-400 mt-1">•</span>
-                              {useCase}
-                            </li>
+                      <div className="mb-5">
+                        <p className="text-[10px] font-semibold uppercase tracking-[0.12em] mb-2.5" style={{ color: 'oklch(0.55 0.015 260)' }}>Use Cases</p>
+                        <div className="flex flex-wrap gap-1.5">
+                          {algo.useCases.map(uc => (
+                            <span key={uc} className="text-[11px] font-medium px-2.5 py-1 rounded-lg" style={{ background: 'oklch(0.96 0.005 80)', color: 'oklch(0.40 0.015 260)' }}>{uc}</span>
                           ))}
-                        </ul>
+                        </div>
                       </div>
 
-                      {/* Advantages and disadvantages */}
-                      <div className="grid md:grid-cols-2 gap-6">
+                      {/* Pros/Cons */}
+                      <div className="grid grid-cols-2 gap-5">
                         <div>
-                          <h4 className="font-semibold text-green-300 mb-3 flex items-center gap-2">
-                            <TrendingUp className="w-4 h-4" />
-                            Advantages
-                          </h4>
-                          <ul className="space-y-2">
-                            {algo.advantages.map((adv) => (
-                              <li key={adv} className="text-sm text-gray-300 flex items-start gap-2">
-                                <span className="text-green-400 mt-1">✓</span>
-                                {adv}
-                              </li>
-                            ))}
-                          </ul>
+                          <p className="text-[10px] font-semibold uppercase tracking-[0.12em] mb-2.5" style={{ color: 'oklch(0.65 0.18 145)' }}>Advantages</p>
+                          {algo.advantages.map(a => (
+                            <p key={a} className="text-[12px] pl-3 mb-1.5 leading-relaxed" style={{ color: 'oklch(0.40 0.015 260)', borderLeft: '2px solid oklch(0.65 0.18 145 / 0.3)' }}>{a}</p>
+                          ))}
                         </div>
                         <div>
-                          <h4 className="font-semibold text-orange-300 mb-3 flex items-center gap-2">
-                            <TrendingDown className="w-4 h-4" />
-                            Disadvantages
-                          </h4>
-                          <ul className="space-y-2">
-                            {algo.disadvantages.map((dis) => (
-                              <li key={dis} className="text-sm text-gray-300 flex items-start gap-2">
-                                <span className="text-orange-400 mt-1">✗</span>
-                                {dis}
-                              </li>
-                            ))}
-                          </ul>
+                          <p className="text-[10px] font-semibold uppercase tracking-[0.12em] mb-2.5" style={{ color: 'oklch(0.72 0.16 50)' }}>Tradeoffs</p>
+                          {algo.disadvantages.map(d => (
+                            <p key={d} className="text-[12px] pl-3 mb-1.5 leading-relaxed" style={{ color: 'oklch(0.40 0.015 260)', borderLeft: '2px solid oklch(0.72 0.16 50 / 0.3)' }}>{d}</p>
+                          ))}
                         </div>
                       </div>
                     </div>
                   )}
-                </Card>
+                </div>
               ))}
             </div>
           </div>
 
-          {/* Hybrid Approach */}
-          <Card className="backdrop-blur-md bg-white/10 border border-white/20 p-8 rounded-xl shadow-2xl mb-12">
-            <h2 className="text-2xl font-bold text-white mb-6">Hybrid Cryptography Approach</h2>
-            <div className="space-y-6">
-              <p className="text-gray-300">
-                During the transition period, many systems use <span className="text-cyan-300 font-semibold">hybrid cryptography</span>—combining classical and post-quantum algorithms to ensure security regardless of which algorithm might be broken first.
-              </p>
-              <div className="grid md:grid-cols-3 gap-6">
-                <div className="bg-white/5 rounded-lg p-4 border border-white/10">
-                  <h3 className="font-semibold text-white mb-3">Classical (RSA/ECDSA)</h3>
-                  <p className="text-sm text-gray-300 mb-3">
-                    Proven, widely deployed, but vulnerable to future quantum computers.
-                  </p>
-                  <p className="text-xs text-gray-400">Current standard</p>
-                </div>
-                <div className="bg-white/5 rounded-lg p-4 border border-white/10">
-                  <h3 className="font-semibold text-white mb-3">Post-Quantum (ML-KEM/ML-DSA)</h3>
-                  <p className="text-sm text-gray-300 mb-3">
-                    Quantum-resistant, newly standardized, still being deployed.
-                  </p>
-                  <p className="text-xs text-gray-400">Future standard</p>
-                </div>
-                <div className="bg-white/5 rounded-lg p-4 border border-white/10">
-                  <h3 className="font-semibold text-white mb-3">Hybrid Approach</h3>
-                  <p className="text-sm text-gray-300 mb-3">
-                    Use both simultaneously for maximum security during transition.
-                  </p>
-                  <p className="text-xs text-gray-400">Best practice now</p>
-                </div>
-              </div>
+          {/* Size Comparison Table */}
+          <div className="mb-16">
+            <div className="flex items-center gap-2 mb-6">
+              <div className="w-2 h-2 rounded-full" style={{ background: 'oklch(0.72 0.16 50)' }} />
+              <span className="text-[12px] font-semibold uppercase tracking-[0.12em]" style={{ color: 'oklch(0.50 0.015 260)' }}>Size Comparison (bytes)</span>
             </div>
-          </Card>
+            <div className="overflow-x-auto rounded-2xl" style={{ background: 'oklch(1 0 0)', border: '1px solid oklch(0.92 0.005 80)' }}>
+              <table className="w-full text-[13px]">
+                <thead>
+                  <tr style={{ borderBottom: '1px solid oklch(0.92 0.005 80)' }}>
+                    <th className="text-left py-4 px-5 font-semibold" style={{ color: 'oklch(0.45 0.015 260)' }}>Algorithm</th>
+                    <th className="text-right py-4 px-5 font-semibold" style={{ color: 'oklch(0.45 0.015 260)' }}>Public Key</th>
+                    <th className="text-right py-4 px-5 font-semibold" style={{ color: 'oklch(0.45 0.015 260)' }}>Private Key</th>
+                    <th className="text-right py-4 px-5 font-semibold" style={{ color: 'oklch(0.45 0.015 260)' }}>Signature</th>
+                    <th className="text-right py-4 px-5 font-semibold" style={{ color: 'oklch(0.45 0.015 260)' }}>Quantum-Safe</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {comparisonData.map((row, i) => (
+                    <tr key={row.name} style={{ borderBottom: i < comparisonData.length - 1 ? '1px solid oklch(0.95 0.003 80)' : 'none' }}>
+                      <td className="py-3.5 px-5 font-semibold" style={{ color: 'oklch(0.25 0.02 260)' }}>{row.name}</td>
+                      <td className="py-3.5 px-5 text-right tabular-nums" style={{ color: 'oklch(0.45 0.015 260)' }}>{row.pubKey.toLocaleString()}</td>
+                      <td className="py-3.5 px-5 text-right tabular-nums" style={{ color: 'oklch(0.45 0.015 260)' }}>{row.privKey.toLocaleString()}</td>
+                      <td className="py-3.5 px-5 text-right tabular-nums" style={{ color: 'oklch(0.45 0.015 260)' }}>{row.sig || '—'}</td>
+                      <td className="py-3.5 px-5 text-right">
+                        <span className="text-[10px] font-bold uppercase tracking-[0.08em] px-2 py-1 rounded-md" style={{
+                          color: row.safe ? 'oklch(0.65 0.18 145)' : 'oklch(0.58 0.22 25)',
+                          background: row.safe ? 'oklch(0.65 0.18 145 / 0.1)' : 'oklch(0.58 0.22 25 / 0.1)',
+                        }}>
+                          {row.safe ? 'Yes' : 'No'}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
 
-          {/* Implementation Guide */}
-          <Card className="backdrop-blur-md bg-white/10 border border-white/20 p-8 rounded-xl shadow-2xl">
-            <h2 className="text-2xl font-bold text-white mb-6">Implementation Roadmap</h2>
-            <div className="space-y-4">
-              <div className="flex gap-4">
-                <div className="flex-shrink-0 w-8 h-8 rounded-full bg-cyan-500/20 border border-cyan-500 flex items-center justify-center">
-                  <span className="text-cyan-300 font-bold">1</span>
-                </div>
-                <div>
-                  <h3 className="font-semibold text-white mb-1">2024-2025: Hybrid Deployment</h3>
-                  <p className="text-gray-300 text-sm">
-                    Organizations begin deploying ML-KEM and ML-DSA alongside RSA/ECDSA in hybrid configurations.
-                  </p>
-                </div>
-              </div>
-              <div className="flex gap-4">
-                <div className="flex-shrink-0 w-8 h-8 rounded-full bg-purple-500/20 border border-purple-500 flex items-center justify-center">
-                  <span className="text-purple-300 font-bold">2</span>
-                </div>
-                <div>
-                  <h3 className="font-semibold text-white mb-1">2025-2030: Transition Period</h3>
-                  <p className="text-gray-300 text-sm">
-                    Post-quantum algorithms become mainstream. Legacy systems begin migration. Harvest Now, Decrypt Later attacks become a concern.
-                  </p>
-                </div>
-              </div>
-              <div className="flex gap-4">
-                <div className="flex-shrink-0 w-8 h-8 rounded-full bg-green-500/20 border border-green-500 flex items-center justify-center">
-                  <span className="text-green-300 font-bold">3</span>
-                </div>
-                <div>
-                  <h3 className="font-semibold text-white mb-1">2030+: Post-Quantum Era</h3>
-                  <p className="text-gray-300 text-sm">
-                    Post-quantum cryptography becomes the standard. Classical algorithms deprecated for sensitive applications.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </Card>
+          {/* Key Insight */}
+          <div className="p-7 rounded-2xl" style={{ background: 'oklch(0.18 0.02 260)' }}>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.12em] mb-3" style={{ color: 'oklch(0.55 0.15 260)' }}>Key Insight</p>
+            <h3 className="text-[18px] font-bold mb-3" style={{ fontFamily: '"Instrument Serif", serif', color: 'oklch(0.95 0 0)' }}>
+              Hybrid Cryptography is the Transition Path
+            </h3>
+            <p className="text-[13px] leading-[1.7]" style={{ color: 'oklch(0.65 0.015 260)' }}>
+              During the transition period, organizations are recommended to use hybrid approaches that combine classical algorithms (RSA, ECDSA) with post-quantum algorithms (ML-KEM, ML-DSA). This ensures security even if one algorithm is broken, while maintaining backward compatibility with existing systems.
+            </p>
+          </div>
         </div>
       </div>
     </div>
