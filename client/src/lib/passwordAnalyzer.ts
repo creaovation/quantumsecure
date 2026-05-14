@@ -52,6 +52,8 @@ export interface PasswordAnalysis {
   riskFactors: string[];
   explanation: string;
   recommendations: string[];
+  breachCount?: number;
+  isBreached?: boolean;
 }
 
 /**

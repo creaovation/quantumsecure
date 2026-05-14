@@ -10,12 +10,13 @@
  */
 
 import { useState, useEffect } from 'react';
-import { Copy, RefreshCw, Lock, AlertTriangle, CheckCircle, Zap } from 'lucide-react';
+import { Copy, RefreshCw, Lock, AlertTriangle, CheckCircle, Zap, Shield } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card } from '@/components/ui/card';
 import { analyzePassword, getStrengthColor, getStrengthLabel } from '@/lib/passwordAnalyzer';
 import { generateMemorablePassword, calculateGeneratedPasswordEntropy } from '@/lib/passwordGenerator';
+import { checkBreachStatus } from '@/lib/breachDetector';
 import type { PasswordAnalysis } from '@/lib/passwordAnalyzer';
 import { toast } from 'sonner';
 
@@ -24,12 +25,30 @@ export default function Home() {
   const [analysis, setAnalysis] = useState<PasswordAnalysis | null>(null);
   const [generatedPassword, setGeneratedPassword] = useState('');
   const [copied, setCopied] = useState(false);
+  const [checkingBreach, setCheckingBreach] = useState(false);
 
-  // Analyze password on input
+  // Analyze password on input and check for breaches
   useEffect(() => {
     if (password) {
       const result = analyzePassword(password);
       setAnalysis(result);
+      
+      // Check breach status asynchronously
+      setCheckingBreach(true);
+      checkBreachStatus(password)
+        .then(breachResult => {
+          setAnalysis(prev => prev ? {
+            ...prev,
+            isBreached: breachResult.isBreached,
+            breachCount: breachResult.breachCount,
+          } : null);
+        })
+        .catch(err => {
+          console.error('Breach check failed:', err);
+        })
+        .finally(() => {
+          setCheckingBreach(false);
+        });
     } else {
       setAnalysis(null);
     }
@@ -162,6 +181,29 @@ export default function Home() {
                           </p>
                         </div>
                       </div>
+
+                      {/* Breach detection */}
+                      {analysis.isBreached !== undefined && (
+                        <div className={`rounded-lg p-3 border ${analysis.isBreached ? 'bg-red-500/10 border-red-500/30' : 'bg-green-500/10 border-green-500/30'}`}>
+                          <p className={`text-xs font-semibold mb-2 flex items-center gap-1 ${analysis.isBreached ? 'text-red-300' : 'text-green-300'}`}>
+                            <Shield className="w-4 h-4" />
+                            {analysis.isBreached ? 'Found in Breaches' : 'Not in Known Breaches'}
+                          </p>
+                          <p className={`text-xs ${analysis.isBreached ? 'text-red-200' : 'text-green-200'}`}>
+                            {analysis.isBreached 
+                              ? `This password has been found in ${analysis.breachCount} known data breaches. You should change it immediately if you've used it anywhere.`
+                              : 'This password does not appear in known data breaches (checked against 600M+ breached passwords).'}
+                          </p>
+                        </div>
+                      )}
+                      {checkingBreach && (
+                        <div className="bg-blue-500/10 border border-blue-500/30 rounded-lg p-3">
+                          <p className="text-xs text-blue-300 flex items-center gap-2">
+                            <div className="w-3 h-3 rounded-full bg-blue-400 animate-pulse"></div>
+                            Checking breach database...
+                          </p>
+                        </div>
+                      )}
 
                       {/* Risk factors */}
                       {analysis.riskFactors.length > 0 && (
@@ -373,6 +415,10 @@ export default function Home() {
               <div className="flex gap-3">
                 <CheckCircle className="w-5 h-5 text-green-400 flex-shrink-0 mt-0.5" />
                 <p><span className="font-semibold text-white">Fully local</span> — All analysis happens in your browser</p>
+              </div>
+              <div className="flex gap-3 md:col-span-2">
+                <Shield className="w-5 h-5 text-cyan-400 flex-shrink-0 mt-0.5" />
+                <p><span className="font-semibold text-white">Breach checks private</span> — HIBP k-anonymity API means your full password hash is never sent</p>
               </div>
             </div>
           </Card>
