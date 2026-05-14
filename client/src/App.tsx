@@ -8,15 +8,20 @@ import Home from "./pages/Home";
 import LearnPQC from "./pages/LearnPQC";
 import QuantumSimulator from "./pages/QuantumSimulator";
 import PasswordManager from "./pages/PasswordManager";
+import PasswordHealth from "./pages/PasswordHealth";
+import PasswordGenerator from "./pages/PasswordGenerator";
+import AppLayout from "./components/AppLayout";
 
 
 function Router() {
   return (
     <Switch>
       <Route path={"/"} component={Home} />
+      <Route path={"/vault"} component={PasswordManager} />
+      <Route path={"/generator"} component={PasswordGenerator} />
+      <Route path={"/health"} component={PasswordHealth} />
       <Route path={"/learn"} component={LearnPQC} />
       <Route path={"/simulator"} component={QuantumSimulator} />
-      <Route path={"/manager"} component={PasswordManager} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />
@@ -24,21 +29,15 @@ function Router() {
   );
 }
 
-// NOTE: About Theme
-// - First choose a default theme according to your design style (dark or light bg), than change color palette in index.css
-//   to keep consistent foreground/background color across components
-// - If you want to make theme switchable, pass `switchable` ThemeProvider and use `useTheme` hook
-
 function App() {
   return (
     <ErrorBoundary>
-      <ThemeProvider
-        defaultTheme="dark"
-        // switchable
-      >
+      <ThemeProvider defaultTheme="light">
         <TooltipProvider>
           <Toaster />
-          <Router />
+          <AppLayout>
+            <Router />
+          </AppLayout>
         </TooltipProvider>
       </ThemeProvider>
     </ErrorBoundary>
