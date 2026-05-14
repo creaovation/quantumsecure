@@ -1,129 +1,241 @@
-/**
- * Quantum Threat Simulator Page
- * 
- * Interactive tool for understanding password security against quantum computers.
- */
-
-import { Zap, Shield } from 'lucide-react';
-import { Card } from '@/components/ui/card';
-import { QuantumThreatSimulator } from '@/components/QuantumThreatSimulator';
+import { useState } from 'react';
+import { Link } from 'wouter';
+import { ChevronLeft, Zap } from 'lucide-react';
+import { PasswordInput } from '@/components/PasswordInput';
+import { analyzePassword } from '@/lib/passwordAnalyzer';
 
 export default function QuantumSimulator() {
+  const [password, setPassword] = useState('');
+  const [quantumPower, setQuantumPower] = useState(100);
+  const [analysis, setAnalysis] = useState<any>(null);
+
+  const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const pwd = e.target.value;
+    setPassword(pwd);
+    if (pwd) {
+      const result = analyzePassword(pwd);
+      setAnalysis(result);
+    } else {
+      setAnalysis(null);
+    }
+  };
+
+  const calculateClassicalTime = (entropy: number) => {
+    const exponent = entropy - 1;
+    const guessesPerSecond = 1e12;
+    const totalGuesses = Math.pow(2, exponent);
+    const seconds = totalGuesses / guessesPerSecond;
+
+    if (seconds < 1) return '< 1 second';
+    if (seconds < 60) return `${Math.round(seconds)} seconds`;
+    if (seconds < 3600) return `${Math.round(seconds / 60)} minutes`;
+    if (seconds < 86400) return `${Math.round(seconds / 3600)} hours`;
+    if (seconds < 31536000) return `${Math.round(seconds / 86400)} days`;
+    return `${Math.round(seconds / 31536000)} years`;
+  };
+
+  const calculateQuantumTime = (entropy: number, powerMultiplier: number) => {
+    const effectiveEntropy = entropy - 1;
+    const quantumExponent = effectiveEntropy / 2;
+    const guessesPerSecond = 1e12 * powerMultiplier;
+    const totalGuesses = Math.pow(2, quantumExponent);
+    const seconds = totalGuesses / guessesPerSecond;
+
+    if (seconds < 0.001) return 'Instantly';
+    if (seconds < 1) return `${(seconds * 1000).toFixed(0)} ms`;
+    if (seconds < 60) return `${seconds.toFixed(1)} seconds`;
+    if (seconds < 3600) return `${Math.round(seconds / 60)} minutes`;
+    if (seconds < 86400) return `${Math.round(seconds / 3600)} hours`;
+    if (seconds < 31536000) return `${Math.round(seconds / 86400)} days`;
+    return `${Math.round(seconds / 31536000)} years`;
+  };
+
+  const speedupFactor = analysis ? Math.pow(2, (analysis.entropy - 1) / 2) : 0;
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#0a0e27] via-[#0f1419] to-[#1a1f2e]">
-      {/* Background lattice */}
-      <div className="fixed inset-0 opacity-10 pointer-events-none">
-        <svg className="w-full h-full" viewBox="0 0 1200 800">
-          <defs>
-            <pattern id="lattice" x="0" y="0" width="100" height="100" patternUnits="userSpaceOnUse">
-              <path d="M 0 0 L 100 100 M 100 0 L 0 100" stroke="#00d9ff" strokeWidth="1" opacity="0.3" />
-            </pattern>
-          </defs>
-          <rect width="1200" height="800" fill="url(#lattice)" />
-        </svg>
-      </div>
-
-      {/* Main content */}
-      <div className="relative z-10 min-h-screen flex flex-col p-4 md:p-8">
-        <div className="w-full max-w-4xl mx-auto">
-          {/* Header */}
-          <div className="text-center mb-12">
-            <div className="flex items-center justify-center gap-3 mb-4">
-              <Zap className="w-8 h-8 text-cyan-400" />
-              <h1 className="text-4xl md:text-5xl font-bold text-white tracking-tight">
-                Quantum Threat Simulator
-              </h1>
+    <div className="min-h-screen bg-gradient-to-br from-white via-blue-50 to-purple-50">
+      {/* Header */}
+      <header className="border-b border-gray-200 bg-white/80 backdrop-blur-sm sticky top-0 z-50">
+        <div className="max-w-7xl mx-auto px-4 py-4 flex items-center gap-4">
+          <Link href="/" className="w-10 h-10 rounded-lg bg-gray-100 hover:bg-gray-200 flex items-center justify-center transition">
+            <ChevronLeft className="w-5 h-5 text-gray-700" />
+          </Link>
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-lg bg-gradient-cyan-purple flex items-center justify-center">
+              <Zap className="w-6 h-6 text-white" />
             </div>
-            <p className="text-lg text-gray-300 max-w-2xl mx-auto">
-              See how long it would take classical and quantum computers to crack your password. Adjust quantum computer power and watch the timeline change.
-            </p>
+            <h1 className="text-2xl font-bold text-gray-900">Quantum Threat Simulator</h1>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <div className="max-w-7xl mx-auto px-4 py-16">
+        <div className="text-center mb-12">
+          <h2 className="text-4xl font-bold text-gray-900 mb-4">
+            See how long it would take to crack your password
+          </h2>
+          <p className="text-lg text-gray-600 max-w-2xl mx-auto">
+            Adjust quantum computer power and watch the timeline change. Understand the difference between classical and quantum attacks.
+          </p>
+        </div>
+
+        {/* Test Section */}
+        <div className="bg-white rounded-2xl border-2 border-gray-200 p-8 shadow-lg mb-12">
+          <div className="flex items-center gap-3 mb-6">
+            <div className="w-10 h-10 rounded-lg bg-cyan-100 flex items-center justify-center">
+              <Zap className="w-6 h-6 text-cyan-600" />
+            </div>
+            <h3 className="text-2xl font-bold text-gray-900">Test Your Password</h3>
           </div>
 
-          {/* Main Simulator */}
-          <QuantumThreatSimulator />
+          <div className="space-y-6">
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-2">Enter a password to analyze</label>
+              <PasswordInput
+                value={password}
+                onChange={(value) => handlePasswordChange({ target: { value } } as any)}
+                placeholder="Type a password to analyze..."
+              />
+            </div>
 
-          {/* Additional Context */}
-          <div className="grid md:grid-cols-2 gap-6 mt-12">
-            {/* Key Insights */}
-            <Card className="backdrop-blur-md bg-white/10 border border-white/20 p-6 rounded-xl">
-              <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
-                <Shield className="w-5 h-5 text-cyan-400" />
-                Key Insights
-              </h3>
-              <ul className="space-y-3 text-sm text-gray-300">
-                <li className="flex gap-2">
-                  <span className="text-cyan-400 flex-shrink-0">•</span>
-                  <span>Quantum computers don't break passwords instantly—they just need fewer attempts.</span>
-                </li>
-                <li className="flex gap-2">
-                  <span className="text-cyan-400 flex-shrink-0">•</span>
-                  <span>128+ bits of entropy remains secure even against quantum computers.</span>
-                </li>
-                <li className="flex gap-2">
-                  <span className="text-cyan-400 flex-shrink-0">•</span>
-                  <span>Passwords collected today could be decrypted by future quantum computers.</span>
-                </li>
-                <li className="flex gap-2">
-                  <span className="text-cyan-400 flex-shrink-0">•</span>
-                  <span>Post-quantum cryptography is designed to resist both classical and quantum attacks.</span>
-                </li>
-              </ul>
-            </Card>
-
-            {/* Recommendations */}
-            <Card className="backdrop-blur-md bg-white/10 border border-white/20 p-6 rounded-xl">
-              <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
-                <Zap className="w-5 h-5 text-purple-400" />
-                Best Practices
-              </h3>
-              <ul className="space-y-3 text-sm text-gray-300">
-                <li className="flex gap-2">
-                  <span className="text-purple-400 flex-shrink-0">✓</span>
-                  <span>Use 128+ bits of entropy (16+ random characters or 4+ random words)</span>
-                </li>
-                <li className="flex gap-2">
-                  <span className="text-purple-400 flex-shrink-0">✓</span>
-                  <span>Use unique passwords for each account</span>
-                </li>
-                <li className="flex gap-2">
-                  <span className="text-purple-400 flex-shrink-0">✓</span>
-                  <span>Enable multi-factor authentication (MFA)</span>
-                </li>
-                <li className="flex gap-2">
-                  <span className="text-purple-400 flex-shrink-0">✓</span>
-                  <span>Use password managers to generate and store strong passwords</span>
-                </li>
-              </ul>
-            </Card>
-          </div>
-
-          {/* Timeline Explanation */}
-          <Card className="backdrop-blur-md bg-white/10 border border-white/20 p-6 rounded-xl mt-6">
-            <h3 className="text-lg font-semibold text-white mb-4">Understanding the Timeline</h3>
-            <div className="space-y-4 text-sm text-gray-300">
-              <p>
-                The security timeline shows how password security evolves from 2024 to 2050 under different assumptions:
-              </p>
-              <div className="grid md:grid-cols-2 gap-4">
-                <div className="bg-white/5 rounded-lg p-4 border border-white/10">
-                  <p className="font-semibold text-green-300 mb-2">Classical Computers</p>
-                  <p>
-                    Improve at ~2x every 2 years (Moore's Law). Your password becomes easier to crack over time, but the improvement is gradual.
-                  </p>
+            {analysis && (
+              <>
+                <div className="bg-blue-50 rounded-lg p-4 border-l-4 border-blue-500">
+                  <p className="text-sm text-gray-600 mb-1">Entropy</p>
+                  <p className="text-2xl font-bold text-blue-600">{analysis.entropy.toFixed(1)} bits</p>
                 </div>
-                <div className="bg-white/5 rounded-lg p-4 border border-white/10">
-                  <p className="font-semibold text-purple-300 mb-2">Quantum Computers</p>
-                  <p>
-                    Assumed to reach practical capability around 2035. Once available, they provide massive speedup for password cracking.
-                  </p>
+
+                <div>
+                  <label className="block text-sm font-semibold text-gray-700 mb-2">
+                    Quantum Computer Power: <span className="text-purple-600">{quantumPower}x</span>
+                  </label>
+                  <input
+                    type="range"
+                    min="1"
+                    max="1000"
+                    value={quantumPower}
+                    onChange={(e) => setQuantumPower(parseInt(e.target.value))}
+                    className="w-full h-2 bg-gray-300 rounded-lg appearance-none cursor-pointer"
+                  />
+                  <p className="text-xs text-gray-600 mt-2">Adjust the quantum computer's computational power relative to classical computers</p>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+
+        {/* Comparison */}
+        {analysis && (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
+            {/* Classical Computer */}
+            <div className="bg-white rounded-2xl border-2 border-green-200 p-8 shadow-lg">
+              <div className="flex items-center gap-3 mb-6">
+                <div className="w-10 h-10 rounded-lg bg-green-100 flex items-center justify-center">
+                  <span className="text-xl">💻</span>
+                </div>
+                <h3 className="text-2xl font-bold text-gray-900">Classical Computer</h3>
+              </div>
+
+              <div className="space-y-4">
+                <div>
+                  <p className="text-sm text-gray-600 mb-1">Cracking Time</p>
+                  <p className="text-4xl font-bold text-green-600">{calculateClassicalTime(analysis.entropy)}</p>
+                </div>
+
+                <div className="bg-green-50 rounded-lg p-4">
+                  <p className="text-sm font-semibold text-gray-700 mb-2">Threat Level</p>
+                  <p className="text-lg font-bold text-green-600">Centuries+</p>
+                </div>
+
+                <div className="bg-gray-50 rounded-lg p-4">
+                  <p className="text-sm font-semibold text-gray-700 mb-2">Assumptions</p>
+                  <ul className="text-sm text-gray-600 space-y-1">
+                    <li>• 1 trillion guesses/second</li>
+                    <li>• Average case (half keyspace)</li>
+                    <li>• No optimization</li>
+                  </ul>
                 </div>
               </div>
-              <p className="text-xs text-gray-400 mt-4">
-                These are estimates based on current understanding. Actual timeline may vary based on technological breakthroughs or setbacks.
-              </p>
             </div>
-          </Card>
-        </div>
+
+            {/* Quantum Computer */}
+            <div className="bg-white rounded-2xl border-2 border-purple-200 p-8 shadow-lg">
+              <div className="flex items-center gap-3 mb-6">
+                <div className="w-10 h-10 rounded-lg bg-purple-100 flex items-center justify-center">
+                  <span className="text-xl">⚛️</span>
+                </div>
+                <h3 className="text-2xl font-bold text-gray-900">Quantum Computer</h3>
+              </div>
+
+              <div className="space-y-4">
+                <div>
+                  <p className="text-sm text-gray-600 mb-1">Cracking Time</p>
+                  <p className="text-4xl font-bold text-purple-600">{calculateQuantumTime(analysis.entropy, quantumPower)}</p>
+                </div>
+
+                <div className="bg-red-50 rounded-lg p-4">
+                  <p className="text-sm font-semibold text-gray-700 mb-2">Threat Level</p>
+                  <p className="text-lg font-bold text-red-600">Instant</p>
+                </div>
+
+                <div className="bg-gray-50 rounded-lg p-4">
+                  <p className="text-sm font-semibold text-gray-700 mb-2">Speedup Factor</p>
+                  <p className="text-lg font-bold text-purple-600">{speedupFactor.toExponential(2)}x faster</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Security Timeline */}
+        {analysis && (
+          <div className="bg-gradient-to-r from-purple-100 to-pink-100 rounded-2xl border-2 border-purple-300 p-8">
+            <h3 className="text-2xl font-bold text-gray-900 mb-6">2024-2050 Security Timeline</h3>
+
+            <div className="space-y-4">
+              <div className="flex gap-4">
+                <div className="w-24 h-24 rounded-lg bg-green-500 flex items-center justify-center text-white font-bold text-lg flex-shrink-0">
+                  2024
+                </div>
+                <div className="flex-1">
+                  <p className="font-semibold text-gray-900">Today</p>
+                  <p className="text-gray-700">Your password is safe from classical computers. But adversaries are collecting encrypted data now.</p>
+                </div>
+              </div>
+
+              <div className="flex gap-4">
+                <div className="w-24 h-24 rounded-lg bg-yellow-500 flex items-center justify-center text-white font-bold text-lg flex-shrink-0">
+                  2030s
+                </div>
+                <div className="flex-1">
+                  <p className="font-semibold text-gray-900">Quantum Threat Emerging</p>
+                  <p className="text-gray-700">Early quantum computers may break some encryption. NIST post-quantum standards become critical.</p>
+                </div>
+              </div>
+
+              <div className="flex gap-4">
+                <div className="w-24 h-24 rounded-lg bg-red-500 flex items-center justify-center text-white font-bold text-lg flex-shrink-0">
+                  2040s
+                </div>
+                <div className="flex-1">
+                  <p className="font-semibold text-gray-900">Quantum Advantage</p>
+                  <p className="text-gray-700">Powerful quantum computers could decrypt data encrypted today. "Harvest Now, Decrypt Later" attacks become real.</p>
+                </div>
+              </div>
+
+              <div className="flex gap-4">
+                <div className="w-24 h-24 rounded-lg bg-purple-600 flex items-center justify-center text-white font-bold text-lg flex-shrink-0">
+                  2050+
+                </div>
+                <div className="flex-1">
+                  <p className="font-semibold text-gray-900">Post-Quantum Era</p>
+                  <p className="text-gray-700">Organizations using post-quantum cryptography are secure. Legacy systems remain vulnerable.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
