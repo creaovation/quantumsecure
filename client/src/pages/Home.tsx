@@ -10,11 +10,12 @@
  */
 
 import { useState, useEffect } from 'react';
-import { Copy, RefreshCw, Lock, AlertTriangle, CheckCircle, Zap, Shield, History, BookOpen } from 'lucide-react';
+import { Copy, RefreshCw, Lock, AlertTriangle, CheckCircle, Zap, Shield, History, BookOpen, Eye, EyeOff } from 'lucide-react';
 import { Link } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card } from '@/components/ui/card';
+import { PasswordInput } from '@/components/PasswordInput';
 import { analyzePassword, getStrengthColor, getStrengthLabel } from '@/lib/passwordAnalyzer';
 import { generateMemorablePassword, calculateGeneratedPasswordEntropy } from '@/lib/passwordGenerator';
 import { checkBreachStatus } from '@/lib/breachDetector';
@@ -27,6 +28,7 @@ export default function Home() {
   const [password, setPassword] = useState('');
   const [analysis, setAnalysis] = useState<PasswordAnalysis | null>(null);
   const [generatedPassword, setGeneratedPassword] = useState('');
+  const [showGeneratedPassword, setShowGeneratedPassword] = useState(false);
   const [copied, setCopied] = useState(false);
   const [checkingBreach, setCheckingBreach] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
@@ -179,12 +181,10 @@ export default function Home() {
                     <label className="block text-sm font-medium text-gray-200 mb-2">
                       Enter your password
                     </label>
-                    <Input
-                      type="password"
+                    <PasswordInput
                       placeholder="Type a password to analyze..."
                       value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      className="bg-white/5 border border-white/20 text-white placeholder-gray-400 focus:border-cyan-400 focus:ring-cyan-400/50"
+                      onChange={(e) => setPassword(e)}
                     />
                     <p className="text-xs text-gray-400 mt-2">
                       🔒 Your password never leaves your browser. All analysis happens locally.
@@ -326,9 +326,24 @@ export default function Home() {
 
                   {generatedPassword && (
                     <div className="space-y-3 pt-4 border-t border-white/10">
-                      {/* Generated password display */}
-                      <div className="bg-white/5 rounded-lg p-4 border border-cyan-400/30 font-mono text-lg font-bold text-cyan-300 break-all">
-                        {generatedPassword}
+                      {/* Generated password display with toggle */}
+                      <div className="relative">
+                        <div className="bg-white/5 rounded-lg p-4 border border-cyan-400/30 font-mono text-lg font-bold text-cyan-300 break-all">
+                          {showGeneratedPassword ? generatedPassword : '•'.repeat(generatedPassword.length)}
+                        </div>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setShowGeneratedPassword(!showGeneratedPassword)}
+                          className="absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8 p-0 hover:bg-white/10 text-gray-400 hover:text-cyan-300"
+                        >
+                          {showGeneratedPassword ? (
+                            <EyeOff className="w-4 h-4" />
+                          ) : (
+                            <Eye className="w-4 h-4" />
+                          )}
+                        </Button>
                       </div>
 
                       {/* Copy button */}

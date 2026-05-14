@@ -10,7 +10,7 @@ import { Zap, TrendingDown, Cpu } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
-import { Input } from '@/components/ui/input';
+import { PasswordInput } from '@/components/PasswordInput';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 
 interface CrackTimeEstimate {
@@ -161,12 +161,10 @@ export function QuantumThreatSimulator() {
             <label className="block text-sm font-medium text-gray-200 mb-2">
               Enter a password to analyze
             </label>
-            <Input
-              type="password"
+            <PasswordInput
               placeholder="Type a password..."
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="bg-white/5 border border-white/20 text-white placeholder-gray-400 focus:border-cyan-400 focus:ring-cyan-400/50"
+              onChange={(value: string) => setPassword(value)}
             />
             <p className="text-xs text-gray-400 mt-2">
               Entropy: <span className="text-cyan-300 font-mono">{entropy.toFixed(1)} bits</span>
