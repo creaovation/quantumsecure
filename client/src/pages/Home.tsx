@@ -10,7 +10,8 @@
  */
 
 import { useState, useEffect } from 'react';
-import { Copy, RefreshCw, Lock, AlertTriangle, CheckCircle, Zap, Shield, History } from 'lucide-react';
+import { Copy, RefreshCw, Lock, AlertTriangle, CheckCircle, Zap, Shield, History, BookOpen } from 'lucide-react';
+import { Link } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card } from '@/components/ui/card';
@@ -126,14 +127,25 @@ export default function Home() {
                 Is your password ready for the quantum era? Check your password privately in your browser and generate a stronger one.
               </p>
             </div>
-            <Button
-              onClick={() => setShowHistory(!showHistory)}
-              variant="outline"
-              className="border-cyan-400/50 text-cyan-300 hover:bg-cyan-400/10 ml-4"
-            >
-              <History className="w-4 h-4 mr-2" />
-              {showHistory ? 'Hide' : 'History'}
-            </Button>
+            <div className="flex gap-2 ml-4 flex-shrink-0">
+              <Link href="/learn">
+                <Button
+                  variant="outline"
+                  className="border-purple-400/50 text-purple-300 hover:bg-purple-400/10"
+                >
+                  <BookOpen className="w-4 h-4 mr-2" />
+                  Learn PQC
+                </Button>
+              </Link>
+              <Button
+                onClick={() => setShowHistory(!showHistory)}
+                variant="outline"
+                className="border-cyan-400/50 text-cyan-300 hover:bg-cyan-400/10"
+              >
+                <History className="w-4 h-4 mr-2" />
+                {showHistory ? 'Hide' : 'History'}
+              </Button>
+            </div>
           </div>
 
           {/* History Section */}
