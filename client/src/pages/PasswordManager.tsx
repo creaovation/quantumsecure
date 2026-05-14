@@ -14,6 +14,7 @@ import { Link } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { getPasswords, addPassword, deletePassword, initializeVault, type SavedPassword } from '@/lib/passwordVault';
+import { analyzePassword } from '@/lib/passwordAnalyzer';
 import { toast } from 'sonner';
 
 export default function PasswordManager() {
@@ -74,7 +75,11 @@ export default function PasswordManager() {
     setShowPassword(prev => ({ ...prev, [id]: !prev[id] }));
   };
 
-  const categoryFilters = ['Social', 'Design', 'Generated'];
+  const categoryFilters = [
+    { name: 'Social', color: '#6C5CE7', bgColor: 'rgba(108, 92, 231, 0.1)' },
+    { name: 'Design', color: '#FDCB6E', bgColor: 'rgba(253, 203, 110, 0.1)' },
+    { name: 'Generated', color: '#00B894', bgColor: 'rgba(0, 184, 148, 0.1)' },
+  ];
 
   // Detail view
   if (selectedPassword) {
@@ -236,13 +241,16 @@ export default function PasswordManager() {
           </button>
           {categoryFilters.map(cat => (
             <button
-              key={cat}
-              onClick={() => setActiveCategory(activeCategory === cat ? null : cat)}
+              key={cat.name}
+              onClick={() => setActiveCategory(activeCategory === cat.name ? null : cat.name)}
               className={`px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap transition ${
-                activeCategory === cat ? 'bg-[#6C5CE7] text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                activeCategory === cat.name ? 'text-white' : 'text-gray-600 hover:bg-gray-200'
               }`}
+              style={{
+                backgroundColor: activeCategory === cat.name ? cat.color : 'rgb(243, 244, 246)',
+              }}
             >
-              {cat}
+              {cat.name}
             </button>
           ))}
         </div>
@@ -259,7 +267,19 @@ export default function PasswordManager() {
                 {pwd.icon || '🔐'}
               </div>
               <div className="flex-1 min-w-0">
-                <p className="font-semibold text-gray-900 text-sm">{pwd.service}</p>
+                <div className="flex items-center gap-2 mb-1">
+                  <p className="font-semibold text-gray-900 text-sm">{pwd.service}</p>
+                  {(() => {
+                    const analysis = analyzePassword(pwd.password);
+                    const strengthColor = analysis.score >= 80 ? '#10b981' : analysis.score >= 60 ? '#eab308' : analysis.score >= 40 ? '#f97316' : '#ef4444';
+                    const strengthLabel = analysis.score >= 80 ? 'Safe' : analysis.score >= 60 ? 'Good' : analysis.score >= 40 ? 'Fair' : 'Weak';
+                    return (
+                      <span className="text-xs px-2 py-1 rounded-full font-semibold" style={{ backgroundColor: strengthColor + '20', color: strengthColor }}>
+                        {strengthLabel}
+                      </span>
+                    );
+                  })()}
+                </div>
                 <p className="text-xs text-gray-500 truncate">{pwd.email}</p>
               </div>
               <ChevronRight className="w-5 h-5 text-gray-300 flex-shrink-0" />
