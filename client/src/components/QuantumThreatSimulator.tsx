@@ -141,7 +141,7 @@ export function QuantumThreatSimulator() {
     if (seconds < 3600) return { level: 'Hours', color: 'text-orange-400', icon: '🟠' };
     if (seconds < 86400) return { level: 'Days', color: 'text-yellow-400', icon: '🟡' };
     if (seconds < 86400 * 365) return { level: 'Years', color: 'text-green-400', icon: '🟢' };
-    return { level: 'Centuries+', color: 'text-[#6C5CE7]', icon: '🔵' };
+    return { level: 'Centuries+', color: 'text-cyan-400', icon: '🔵' };
   };
 
   const classicalThreat = getThreatLevel(classicalSeconds);
@@ -150,9 +150,9 @@ export function QuantumThreatSimulator() {
   return (
     <div className="space-y-6">
       {/* Input Section */}
-      <Card className="bg-white border border-gray-200 p-6 rounded-xl">
-        <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-          <Cpu className="w-5 h-5 text-[#6C5CE7]" />
+      <Card className="backdrop-blur-md bg-white/10 border border-white/20 p-6 rounded-xl">
+        <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+          <Cpu className="w-5 h-5 text-cyan-400" />
           Test Your Password
         </h3>
 
@@ -166,15 +166,15 @@ export function QuantumThreatSimulator() {
               value={password}
               onChange={(value: string) => setPassword(value)}
             />
-            <p className="text-xs text-gray-500 mt-2">
-              Entropy: <span className="text-[#6C5CE7] font-mono">{entropy.toFixed(1)} bits</span>
+            <p className="text-xs text-gray-400 mt-2">
+              Entropy: <span className="text-cyan-300 font-mono">{entropy.toFixed(1)} bits</span>
             </p>
           </div>
 
           {/* Quantum Power Slider */}
           <div>
             <label className="block text-sm font-medium text-gray-200 mb-3">
-              Quantum Computer Power: <span className="text-[#6C5CE7] font-mono">{quantumPower}x</span>
+              Quantum Computer Power: <span className="text-purple-300 font-mono">{quantumPower}x</span>
             </label>
             <Slider
               value={[quantumPower]}
@@ -184,7 +184,7 @@ export function QuantumThreatSimulator() {
               step={1}
               className="w-full"
             />
-            <p className="text-xs text-gray-500 mt-2">
+            <p className="text-xs text-gray-400 mt-2">
               Adjust the quantum computer's computational power relative to classical computers
             </p>
           </div>
@@ -194,18 +194,18 @@ export function QuantumThreatSimulator() {
       {/* Results Grid */}
       <div className="grid md:grid-cols-2 gap-6">
         {/* Classical Computer */}
-        <Card className="bg-white border border-gray-200 p-6 rounded-xl">
-          <h4 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+        <Card className="backdrop-blur-md bg-white/10 border border-white/20 p-6 rounded-xl">
+          <h4 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
             <Cpu className="w-5 h-5 text-green-400" />
             Classical Computer
           </h4>
           <div className="space-y-4">
             <div>
-              <p className="text-xs text-gray-500 mb-1">Cracking Time</p>
+              <p className="text-xs text-gray-400 mb-1">Cracking Time</p>
               <p className="text-3xl font-bold text-green-300">{crackTimes.classicalTime}</p>
             </div>
             <div>
-              <p className="text-xs text-gray-500 mb-1">Threat Level</p>
+              <p className="text-xs text-gray-400 mb-1">Threat Level</p>
               <div className="flex items-center gap-2">
                 <span className={`text-2xl ${classicalThreat.icon}`}></span>
                 <p className={`text-lg font-semibold ${classicalThreat.color}`}>
@@ -213,9 +213,9 @@ export function QuantumThreatSimulator() {
                 </p>
               </div>
             </div>
-            <div className="bg-gray-50 rounded-lg p-3 border border-white/10">
-              <p className="text-xs text-gray-500 mb-1">Assumptions</p>
-              <ul className="text-xs text-gray-600 space-y-1">
+            <div className="bg-white/5 rounded-lg p-3 border border-white/10">
+              <p className="text-xs text-gray-400 mb-1">Assumptions</p>
+              <ul className="text-xs text-gray-300 space-y-1">
                 <li>• 1 trillion guesses/second</li>
                 <li>• Average case (half keyspace)</li>
                 <li>• No optimization</li>
@@ -225,18 +225,18 @@ export function QuantumThreatSimulator() {
         </Card>
 
         {/* Quantum Computer */}
-        <Card className="bg-white border border-gray-200 p-6 rounded-xl">
-          <h4 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-            <Zap className="w-5 h-5 text-[#6C5CE7]" />
+        <Card className="backdrop-blur-md bg-white/10 border border-white/20 p-6 rounded-xl">
+          <h4 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+            <Zap className="w-5 h-5 text-purple-400" />
             Quantum Computer
           </h4>
           <div className="space-y-4">
             <div>
-              <p className="text-xs text-gray-500 mb-1">Cracking Time</p>
-              <p className="text-3xl font-bold text-[#6C5CE7]">{crackTimes.quantumTime}</p>
+              <p className="text-xs text-gray-400 mb-1">Cracking Time</p>
+              <p className="text-3xl font-bold text-purple-300">{crackTimes.quantumTime}</p>
             </div>
             <div>
-              <p className="text-xs text-gray-500 mb-1">Threat Level</p>
+              <p className="text-xs text-gray-400 mb-1">Threat Level</p>
               <div className="flex items-center gap-2">
                 <span className={`text-2xl ${quantumThreat.icon}`}></span>
                 <p className={`text-lg font-semibold ${quantumThreat.color}`}>
@@ -244,9 +244,9 @@ export function QuantumThreatSimulator() {
                 </p>
               </div>
             </div>
-            <div className="bg-gray-50 rounded-lg p-3 border border-white/10">
-              <p className="text-xs text-gray-500 mb-1">Speedup Factor</p>
-              <p className="text-2xl font-bold text-[#6C5CE7]">
+            <div className="bg-white/5 rounded-lg p-3 border border-white/10">
+              <p className="text-xs text-gray-400 mb-1">Speedup Factor</p>
+              <p className="text-2xl font-bold text-cyan-300">
                 {crackTimes.quantumSpeedup.toFixed(0)}x faster
               </p>
             </div>
@@ -255,35 +255,35 @@ export function QuantumThreatSimulator() {
       </div>
 
       {/* Comparison Card */}
-      <Card className="bg-white border border-gray-200 p-6 rounded-xl">
-        <h4 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+      <Card className="backdrop-blur-md bg-white/10 border border-white/20 p-6 rounded-xl">
+        <h4 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
           <TrendingDown className="w-5 h-5 text-orange-400" />
           Security Impact
         </h4>
         <div className="space-y-4">
           <div className="grid md:grid-cols-3 gap-4">
-            <div className="bg-gray-50 rounded-lg p-4 border border-white/10">
-              <p className="text-xs text-gray-500 mb-2">Classical Advantage</p>
+            <div className="bg-white/5 rounded-lg p-4 border border-white/10">
+              <p className="text-xs text-gray-400 mb-2">Classical Advantage</p>
               <p className="text-2xl font-bold text-green-300">Safe</p>
-              <p className="text-xs text-gray-600 mt-2">
+              <p className="text-xs text-gray-300 mt-2">
                 {entropy >= 128 ? 'Strong protection' : entropy >= 80 ? 'Moderate protection' : 'Weak protection'}
               </p>
             </div>
-            <div className="bg-gray-50 rounded-lg p-4 border border-white/10">
-              <p className="text-xs text-gray-500 mb-2">Quantum Advantage</p>
+            <div className="bg-white/5 rounded-lg p-4 border border-white/10">
+              <p className="text-xs text-gray-400 mb-2">Quantum Advantage</p>
               <p className={`text-2xl font-bold ${quantumSeconds < 86400 ? 'text-red-300' : 'text-yellow-300'}`}>
                 {quantumSeconds < 86400 ? 'At Risk' : 'Vulnerable'}
               </p>
-              <p className="text-xs text-gray-600 mt-2">
+              <p className="text-xs text-gray-300 mt-2">
                 {quantumSeconds < 86400 ? 'Could be broken in hours' : 'Could be broken in days'}
               </p>
             </div>
-            <div className="bg-gray-50 rounded-lg p-4 border border-white/10">
-              <p className="text-xs text-gray-500 mb-2">Recommendation</p>
-              <p className="text-2xl font-bold text-[#6C5CE7]">
+            <div className="bg-white/5 rounded-lg p-4 border border-white/10">
+              <p className="text-xs text-gray-400 mb-2">Recommendation</p>
+              <p className="text-2xl font-bold text-cyan-300">
                 {entropy >= 128 ? '✓ Good' : entropy >= 80 ? '⚠ Fair' : '✗ Weak'}
               </p>
-              <p className="text-xs text-gray-600 mt-2">
+              <p className="text-xs text-gray-300 mt-2">
                 {entropy >= 128 ? 'Post-quantum ready' : 'Needs improvement'}
               </p>
             </div>
@@ -304,16 +304,16 @@ export function QuantumThreatSimulator() {
       {/* Timeline Toggle */}
       <Button
         onClick={() => setShowTimeline(!showTimeline)}
-        className="w-full bg-gradient-to-r from-cyan-500 to-purple-600 hover:from-cyan-600 hover:to-purple-700 text-gray-900 font-semibold py-2 rounded-lg transition-all duration-200"
+        className="w-full bg-gradient-to-r from-cyan-500 to-purple-600 hover:from-cyan-600 hover:to-purple-700 text-white font-semibold py-2 rounded-lg transition-all duration-200"
       >
         {showTimeline ? 'Hide' : 'Show'} Security Timeline (2024-2050)
       </Button>
 
       {/* Timeline Chart */}
       {showTimeline && (
-        <Card className="bg-white border border-gray-200 p-6 rounded-xl">
-          <h4 className="text-lg font-semibold text-gray-900 mb-4">Security Timeline</h4>
-          <p className="text-sm text-gray-600 mb-4">
+        <Card className="backdrop-blur-md bg-white/10 border border-white/20 p-6 rounded-xl">
+          <h4 className="text-lg font-semibold text-white mb-4">Security Timeline</h4>
+          <p className="text-sm text-gray-300 mb-4">
             How password security changes as computing power advances. Log scale shows relative cracking difficulty.
           </p>
           <ResponsiveContainer width="100%" height={300}>
@@ -355,24 +355,24 @@ export function QuantumThreatSimulator() {
               />
             </LineChart>
           </ResponsiveContainer>
-          <p className="text-xs text-gray-500 mt-4">
+          <p className="text-xs text-gray-400 mt-4">
             Note: Timeline assumes Moore's Law continues for classical computers and quantum computers reach practical capability by 2035.
           </p>
         </Card>
       )}
 
       {/* Educational Info */}
-      <Card className="bg-white border border-gray-200 p-6 rounded-xl">
-        <h4 className="text-lg font-semibold text-gray-900 mb-4">How This Works</h4>
-        <div className="space-y-4 text-sm text-gray-600">
+      <Card className="backdrop-blur-md bg-white/10 border border-white/20 p-6 rounded-xl">
+        <h4 className="text-lg font-semibold text-white mb-4">How This Works</h4>
+        <div className="space-y-4 text-sm text-gray-300">
           <div>
-            <p className="font-semibold text-[#6C5CE7] mb-1">Classical Computers</p>
+            <p className="font-semibold text-cyan-300 mb-1">Classical Computers</p>
             <p>
               Use brute-force search: try every possible password combination. With 1 trillion guesses per second, a 64-bit password takes ~9 seconds on average.
             </p>
           </div>
           <div>
-            <p className="font-semibold text-[#6C5CE7] mb-1">Quantum Computers (Grover's Algorithm)</p>
+            <p className="font-semibold text-purple-300 mb-1">Quantum Computers (Grover's Algorithm)</p>
             <p>
               Use quantum superposition to search the keyspace in √N operations instead of N. This effectively halves password entropy. A 128-bit password becomes equivalent to 64-bit against quantum computers.
             </p>

@@ -43,81 +43,67 @@
 }
 
 :root {
-  --radius: 0.75rem;
-  --primary: oklch(0.52 0.22 285);
-  --primary-foreground: oklch(1 0 0);
-  --background: oklch(0.98 0.002 280);
-  --foreground: oklch(0.2 0.02 280);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.2 0.02 280);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.2 0.02 280);
-  --secondary: oklch(0.95 0.01 280);
-  --secondary-foreground: oklch(0.3 0.02 280);
-  --muted: oklch(0.96 0.005 280);
-  --muted-foreground: oklch(0.5 0.02 280);
-  --accent: oklch(0.95 0.01 280);
-  --accent-foreground: oklch(0.2 0.02 280);
-  --destructive: oklch(0.6 0.22 25);
-  --destructive-foreground: oklch(1 0 0);
-  --border: oklch(0.92 0.005 280);
-  --input: oklch(0.92 0.005 280);
-  --ring: oklch(0.52 0.22 285);
-  --chart-1: oklch(0.52 0.22 285);
-  --chart-2: oklch(0.7 0.15 80);
-  --chart-3: oklch(0.6 0.18 150);
-  --chart-4: oklch(0.65 0.2 30);
-  --chart-5: oklch(0.55 0.2 250);
-  --sidebar: oklch(1 0 0);
-  --sidebar-foreground: oklch(0.2 0.02 280);
-  --sidebar-primary: oklch(0.52 0.22 285);
-  --sidebar-primary-foreground: oklch(1 0 0);
-  --sidebar-accent: oklch(0.95 0.01 280);
-  --sidebar-accent-foreground: oklch(0.2 0.02 280);
-  --sidebar-border: oklch(0.92 0.005 280);
-  --sidebar-ring: oklch(0.52 0.22 285);
+  /* Cyberpunk-Minimalist Palette */
+  --primary: #00d9ff; /* Cyan */
+  --primary-foreground: #0a0e27; /* Deep navy */
+  --sidebar-primary: #7c3aed; /* Purple */
+  --sidebar-primary-foreground: #00d9ff;
+  --chart-1: #00d9ff;
+  --chart-2: #7c3aed;
+  --chart-3: #ff6b35;
+  --chart-4: #ff9500;
+  --chart-5: #ff3b30;
+  --radius: 0.65rem;
+  --background: #0a0e27; /* Deep navy */
+  --foreground: #e5e7eb; /* Light gray */
+  --card: #1a1f2e; /* Slightly lighter navy */
+  --card-foreground: #e5e7eb;
+  --popover: #1a1f2e;
+  --popover-foreground: #e5e7eb;
+  --secondary: #7c3aed; /* Purple */
+  --secondary-foreground: #f3f4f6;
+  --muted: #374151; /* Dark gray */
+  --muted-foreground: #9ca3af; /* Light gray */
+  --accent: #00d9ff; /* Cyan */
+  --accent-foreground: #0a0e27;
+  --destructive: #ff3b30; /* Red */
+  --destructive-foreground: #fef2f2;
+  --border: rgba(255, 255, 255, 0.1);
+  --input: rgba(255, 255, 255, 0.05);
+  --ring: #00d9ff;
+  --sidebar: #0f1419;
+  --sidebar-foreground: #e5e7eb;
+  --sidebar-accent: #00d9ff;
+  --sidebar-accent-foreground: #0a0e27;
+  --sidebar-border: rgba(255, 255, 255, 0.1);
+  --sidebar-ring: #00d9ff;
 }
 
 .dark {
-  --primary: oklch(0.6 0.22 285);
-  --primary-foreground: oklch(1 0 0);
-  --background: oklch(0.15 0.01 280);
-  --foreground: oklch(0.9 0.005 280);
-  --card: oklch(0.2 0.01 280);
-  --card-foreground: oklch(0.9 0.005 280);
-  --popover: oklch(0.2 0.01 280);
-  --popover-foreground: oklch(0.9 0.005 280);
-  --secondary: oklch(0.25 0.01 280);
-  --secondary-foreground: oklch(0.8 0.005 280);
-  --muted: oklch(0.25 0.01 280);
-  --muted-foreground: oklch(0.6 0.01 280);
-  --accent: oklch(0.25 0.01 280);
-  --accent-foreground: oklch(0.9 0.005 280);
-  --destructive: oklch(0.65 0.22 25);
-  --destructive-foreground: oklch(1 0 0);
-  --border: oklch(0.3 0.01 280);
-  --input: oklch(0.3 0.01 280);
-  --ring: oklch(0.6 0.22 285);
-  --chart-1: oklch(0.6 0.22 285);
-  --chart-2: oklch(0.75 0.15 80);
-  --chart-3: oklch(0.65 0.18 150);
-  --chart-4: oklch(0.7 0.2 30);
-  --chart-5: oklch(0.6 0.2 250);
-  --sidebar: oklch(0.2 0.01 280);
-  --sidebar-foreground: oklch(0.9 0.005 280);
-  --sidebar-accent: oklch(0.25 0.01 280);
-  --sidebar-accent-foreground: oklch(0.9 0.005 280);
-  --sidebar-border: oklch(0.3 0.01 280);
-  --sidebar-ring: oklch(0.6 0.22 285);
+  /* Already set in :root for cyberpunk theme */
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
+  html {
+    font-family: 'IBM Plex Serif', serif;
+  }
   body {
     @apply bg-background text-foreground;
-    font-family: 'Nunito', sans-serif;
+    font-family: 'IBM Plex Serif', serif;
+  }
+  code, pre {
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'IBM Plex Serif', serif;
+    font-weight: 700;
+  }
+  button, [role="button"] {
+    font-family: 'IBM Plex Serif', serif;
+    font-weight: 600;
   }
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]),
@@ -133,11 +119,24 @@
 }
 
 @layer components {
+  /**
+   * Custom container utility that centers content and adds responsive padding.
+   *
+   * This overrides Tailwind's default container behavior to:
+   * - Auto-center content (mx-auto)
+   * - Add responsive horizontal padding
+   * - Set max-width for large screens
+   *
+   * Usage: <div className="container">...</div>
+   *
+   * For custom widths, use max-w-* utilities directly:
+   * <div className="max-w-6xl mx-auto px-4">...</div>
+   */
   .container {
     width: 100%;
     margin-left: auto;
     margin-right: auto;
-    padding-left: 1rem;
+    padding-left: 1rem; /* 16px - mobile padding */
     padding-right: 1rem;
   }
 
@@ -148,16 +147,16 @@
 
   @media (min-width: 640px) {
     .container {
-      padding-left: 1.5rem;
+      padding-left: 1.5rem; /* 24px - tablet padding */
       padding-right: 1.5rem;
     }
   }
 
   @media (min-width: 1024px) {
     .container {
-      padding-left: 2rem;
+      padding-left: 2rem; /* 32px - desktop padding */
       padding-right: 2rem;
-      max-width: 1280px;
+      max-width: 1280px; /* Standard content width */
     }
   }
 }

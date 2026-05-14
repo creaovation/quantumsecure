@@ -6,8 +6,7 @@
  */
 
 import { useState } from 'react';
-import { ChevronDown, ChevronUp, ChevronLeft, Zap, Shield, Lock, TrendingDown, TrendingUp } from 'lucide-react';
-import { Link } from 'wouter';
+import { ChevronDown, ChevronUp, Zap, Shield, Lock, TrendingDown, TrendingUp } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, LineChart, Line } from 'recharts';
@@ -169,7 +168,7 @@ export default function LearnPQC() {
     : algorithms.filter(algo => algo.category === selectedCategory);
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-white to-gray-50">
+    <div className="min-h-screen bg-gradient-to-br from-[#0a0e27] via-[#0f1419] to-[#1a1f2e]">
       {/* Background lattice */}
       <div className="fixed inset-0 opacity-10 pointer-events-none">
         <svg className="w-full h-full" viewBox="0 0 1200 800">
@@ -184,52 +183,42 @@ export default function LearnPQC() {
 
       {/* Main content */}
       <div className="relative z-10 min-h-screen flex flex-col p-4 md:p-8">
-        <div className="max-w-4xl mx-auto w-full">
-          <div className="flex items-center gap-4 mb-8">
-            <Link href="/">
-              <button className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition">
-                <ChevronLeft className="w-5 h-5 text-gray-700" />
-              </button>
-            </Link>
-            <h1 className="text-2xl font-bold text-gray-900">Learn Post-Quantum Crypto</h1>
-          </div>
-        </div>
         <div className="w-full max-w-6xl mx-auto">
           {/* Header */}
           <div className="text-center mb-12">
             <div className="flex items-center justify-center gap-3 mb-4">
-              <Zap className="w-8 h-8 text-[#6C5CE7]" />
-              <h1 className="text-4xl md:text-5xl font-bold text-gray-900 tracking-tight">
+              <Zap className="w-8 h-8 text-cyan-400" />
+              <h1 className="text-4xl md:text-5xl font-bold text-white tracking-tight">
                 Post-Quantum Cryptography
               </h1>
             </div>
-            <p className="text-lg text-gray-600 max-w-3xl mx-auto">
+            <p className="text-lg text-gray-300 max-w-3xl mx-auto">
               Understand NIST's finalized post-quantum cryptography algorithms and how they protect against quantum computers. Learn the difference between ML-KEM, ML-DSA, and SLH-DSA.
             </p>
           </div>
 
           {/* Introduction */}
-          <Card className="bg-white border border-gray-200 p-8 rounded-xl shadow-2xl mb-12">
-            <h2 className="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-2">
-              <Shield className="w-6 h-6 text-[#6C5CE7]" />
+          <Card className="backdrop-blur-md bg-white/10 border border-white/20 p-8 rounded-xl shadow-2xl mb-12">
+            <h2 className="text-2xl font-bold text-white mb-6 flex items-center gap-2">
+              <Shield className="w-6 h-6 text-cyan-400" />
               Why Post-Quantum Cryptography?
             </h2>
             <div className="grid md:grid-cols-2 gap-8">
               <div>
-                <h3 className="text-lg font-semibold text-[#6C5CE7] mb-3">The Quantum Threat</h3>
-                <p className="text-gray-600 mb-4">
+                <h3 className="text-lg font-semibold text-cyan-300 mb-3">The Quantum Threat</h3>
+                <p className="text-gray-300 mb-4">
                   Quantum computers can break RSA and ECDSA encryption by solving the integer factorization and discrete logarithm problems in polynomial time using Shor's algorithm.
                 </p>
-                <p className="text-gray-600">
+                <p className="text-gray-300">
                   A 2048-bit RSA key that would take classical computers billions of years to break could be compromised by a sufficiently powerful quantum computer in hours.
                 </p>
               </div>
               <div>
-                <h3 className="text-lg font-semibold text-[#6C5CE7] mb-3">The PQC Solution</h3>
-                <p className="text-gray-600 mb-4">
+                <h3 className="text-lg font-semibold text-purple-300 mb-3">The PQC Solution</h3>
+                <p className="text-gray-300 mb-4">
                   Post-quantum cryptography algorithms are based on mathematical problems that are believed to be hard for both classical and quantum computers to solve.
                 </p>
-                <p className="text-gray-600">
+                <p className="text-gray-300">
                   NIST standardized three families: lattice-based (ML-KEM, ML-DSA) and hash-based (SLH-DSA) algorithms in 2024.
                 </p>
               </div>
@@ -237,9 +226,9 @@ export default function LearnPQC() {
           </Card>
 
           {/* Security Timeline */}
-          <Card className="bg-white border border-gray-200 p-8 rounded-xl shadow-2xl mb-12">
-            <h2 className="text-2xl font-bold text-gray-900 mb-6">Security Timeline</h2>
-            <p className="text-gray-600 mb-6">
+          <Card className="backdrop-blur-md bg-white/10 border border-white/20 p-8 rounded-xl shadow-2xl mb-12">
+            <h2 className="text-2xl font-bold text-white mb-6">Security Timeline</h2>
+            <p className="text-gray-300 mb-6">
               RSA security is expected to degrade as quantum computers advance. Post-quantum algorithms remain secure.
             </p>
             <ResponsiveContainer width="100%" height={300}>
@@ -282,9 +271,9 @@ export default function LearnPQC() {
           </Card>
 
           {/* Algorithm Comparison */}
-          <Card className="bg-white border border-gray-200 p-8 rounded-xl shadow-2xl mb-12">
-            <h2 className="text-2xl font-bold text-gray-900 mb-6">Key Size Comparison</h2>
-            <p className="text-gray-600 mb-6">
+          <Card className="backdrop-blur-md bg-white/10 border border-white/20 p-8 rounded-xl shadow-2xl mb-12">
+            <h2 className="text-2xl font-bold text-white mb-6">Key Size Comparison</h2>
+            <p className="text-gray-300 mb-6">
               Post-quantum algorithms require larger keys than classical cryptography, but offer quantum resistance.
             </p>
             <ResponsiveContainer width="100%" height={300}>
@@ -310,28 +299,28 @@ export default function LearnPQC() {
               <Button
                 onClick={() => setSelectedCategory('all')}
                 variant={selectedCategory === 'all' ? 'default' : 'outline'}
-                className={selectedCategory === 'all' ? 'bg-cyan-500 hover:bg-cyan-600' : 'border-cyan-400/50 text-[#6C5CE7]'}
+                className={selectedCategory === 'all' ? 'bg-cyan-500 hover:bg-cyan-600' : 'border-cyan-400/50 text-cyan-300'}
               >
                 All Algorithms
               </Button>
               <Button
                 onClick={() => setSelectedCategory('encryption')}
                 variant={selectedCategory === 'encryption' ? 'default' : 'outline'}
-                className={selectedCategory === 'encryption' ? 'bg-cyan-500 hover:bg-cyan-600' : 'border-cyan-400/50 text-[#6C5CE7]'}
+                className={selectedCategory === 'encryption' ? 'bg-cyan-500 hover:bg-cyan-600' : 'border-cyan-400/50 text-cyan-300'}
               >
                 Key Encapsulation (KEM)
               </Button>
               <Button
                 onClick={() => setSelectedCategory('signature')}
                 variant={selectedCategory === 'signature' ? 'default' : 'outline'}
-                className={selectedCategory === 'signature' ? 'bg-cyan-500 hover:bg-cyan-600' : 'border-cyan-400/50 text-[#6C5CE7]'}
+                className={selectedCategory === 'signature' ? 'bg-cyan-500 hover:bg-cyan-600' : 'border-cyan-400/50 text-cyan-300'}
               >
                 Digital Signatures
               </Button>
               <Button
                 onClick={() => setSelectedCategory('signature_stateless')}
                 variant={selectedCategory === 'signature_stateless' ? 'default' : 'outline'}
-                className={selectedCategory === 'signature_stateless' ? 'bg-cyan-500 hover:bg-cyan-600' : 'border-cyan-400/50 text-[#6C5CE7]'}
+                className={selectedCategory === 'signature_stateless' ? 'bg-cyan-500 hover:bg-cyan-600' : 'border-cyan-400/50 text-cyan-300'}
               >
                 Hash-Based Signatures
               </Button>
@@ -341,62 +330,62 @@ export default function LearnPQC() {
               {filteredAlgorithms.map((algo) => (
                 <Card
                   key={algo.name}
-                  className="bg-white border border-gray-200 p-6 rounded-xl cursor-pointer hover:bg-gray-50 transition-colors"
+                  className="backdrop-blur-md bg-white/10 border border-white/20 p-6 rounded-xl cursor-pointer hover:bg-white/15 transition-colors"
                   onClick={() => setExpandedAlgo(expandedAlgo === algo.name ? null : algo.name)}
                 >
                   <div className="flex items-start justify-between">
                     <div className="flex-1">
                       <div className="flex items-center gap-3 mb-2">
-                        <h3 className="text-xl font-bold text-[#6C5CE7]">{algo.name}</h3>
-                        <span className="text-xs px-2 py-1 bg-purple-500/20 text-[#6C5CE7] rounded border border-purple-500/30">
+                        <h3 className="text-xl font-bold text-cyan-300">{algo.name}</h3>
+                        <span className="text-xs px-2 py-1 bg-purple-500/20 text-purple-300 rounded border border-purple-500/30">
                           {algo.nistName}
                         </span>
                       </div>
-                      <p className="text-gray-600 mb-3">{algo.fullName}</p>
-                      <p className="text-sm text-gray-500">{algo.description}</p>
+                      <p className="text-gray-300 mb-3">{algo.fullName}</p>
+                      <p className="text-sm text-gray-400">{algo.description}</p>
                     </div>
                     <div className="flex-shrink-0 ml-4">
                       {expandedAlgo === algo.name ? (
-                        <ChevronUp className="w-6 h-6 text-[#6C5CE7]" />
+                        <ChevronUp className="w-6 h-6 text-cyan-400" />
                       ) : (
-                        <ChevronDown className="w-6 h-6 text-gray-500" />
+                        <ChevronDown className="w-6 h-6 text-gray-400" />
                       )}
                     </div>
                   </div>
 
                   {/* Expanded details */}
                   {expandedAlgo === algo.name && (
-                    <div className="mt-6 pt-6 border-t border-gray-200 space-y-6">
+                    <div className="mt-6 pt-6 border-t border-white/10 space-y-6">
                       {/* Key specs */}
                       <div className="grid md:grid-cols-2 gap-4">
-                        <div className="bg-gray-50 rounded-lg p-4 border border-gray-200">
-                          <p className="text-xs text-gray-500 mb-1">Public Key Size</p>
-                          <p className="text-lg font-mono font-semibold text-[#6C5CE7]">{algo.keySize.split(',')[0]}</p>
+                        <div className="bg-white/5 rounded-lg p-4 border border-white/10">
+                          <p className="text-xs text-gray-400 mb-1">Public Key Size</p>
+                          <p className="text-lg font-mono font-semibold text-cyan-300">{algo.keySize.split(',')[0]}</p>
                         </div>
-                        <div className="bg-gray-50 rounded-lg p-4 border border-gray-200">
-                          <p className="text-xs text-gray-500 mb-1">Speed</p>
+                        <div className="bg-white/5 rounded-lg p-4 border border-white/10">
+                          <p className="text-xs text-gray-400 mb-1">Speed</p>
                           <p className="text-lg font-semibold text-green-300">{algo.speed}</p>
                         </div>
-                        <div className="bg-gray-50 rounded-lg p-4 border border-gray-200">
-                          <p className="text-xs text-gray-500 mb-1">Security Level</p>
-                          <p className="text-lg font-semibold text-[#6C5CE7]">{algo.security}</p>
+                        <div className="bg-white/5 rounded-lg p-4 border border-white/10">
+                          <p className="text-xs text-gray-400 mb-1">Security Level</p>
+                          <p className="text-lg font-semibold text-purple-300">{algo.security}</p>
                         </div>
-                        <div className="bg-gray-50 rounded-lg p-4 border border-gray-200">
-                          <p className="text-xs text-gray-500 mb-1">Signature Size</p>
+                        <div className="bg-white/5 rounded-lg p-4 border border-white/10">
+                          <p className="text-xs text-gray-400 mb-1">Signature Size</p>
                           <p className="text-lg font-mono font-semibold text-orange-300">{algo.signatureSize}</p>
                         </div>
                       </div>
 
                       {/* Use cases */}
                       <div>
-                        <h4 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
-                          <Lock className="w-4 h-4 text-[#6C5CE7]" />
+                        <h4 className="font-semibold text-white mb-3 flex items-center gap-2">
+                          <Lock className="w-4 h-4 text-cyan-400" />
                           Use Cases
                         </h4>
                         <ul className="grid md:grid-cols-2 gap-2">
                           {algo.useCases.map((useCase) => (
-                            <li key={useCase} className="text-sm text-gray-600 flex items-start gap-2">
-                              <span className="text-[#6C5CE7] mt-1">•</span>
+                            <li key={useCase} className="text-sm text-gray-300 flex items-start gap-2">
+                              <span className="text-cyan-400 mt-1">•</span>
                               {useCase}
                             </li>
                           ))}
@@ -412,7 +401,7 @@ export default function LearnPQC() {
                           </h4>
                           <ul className="space-y-2">
                             {algo.advantages.map((adv) => (
-                              <li key={adv} className="text-sm text-gray-600 flex items-start gap-2">
+                              <li key={adv} className="text-sm text-gray-300 flex items-start gap-2">
                                 <span className="text-green-400 mt-1">✓</span>
                                 {adv}
                               </li>
@@ -426,7 +415,7 @@ export default function LearnPQC() {
                           </h4>
                           <ul className="space-y-2">
                             {algo.disadvantages.map((dis) => (
-                              <li key={dis} className="text-sm text-gray-600 flex items-start gap-2">
+                              <li key={dis} className="text-sm text-gray-300 flex items-start gap-2">
                                 <span className="text-orange-400 mt-1">✗</span>
                                 {dis}
                               </li>
@@ -442,60 +431,60 @@ export default function LearnPQC() {
           </div>
 
           {/* Hybrid Approach */}
-          <Card className="bg-white border border-gray-200 p-8 rounded-xl shadow-2xl mb-12">
-            <h2 className="text-2xl font-bold text-gray-900 mb-6">Hybrid Cryptography Approach</h2>
+          <Card className="backdrop-blur-md bg-white/10 border border-white/20 p-8 rounded-xl shadow-2xl mb-12">
+            <h2 className="text-2xl font-bold text-white mb-6">Hybrid Cryptography Approach</h2>
             <div className="space-y-6">
-              <p className="text-gray-600">
-                During the transition period, many systems use <span className="text-[#6C5CE7] font-semibold">hybrid cryptography</span>—combining classical and post-quantum algorithms to ensure security regardless of which algorithm might be broken first.
+              <p className="text-gray-300">
+                During the transition period, many systems use <span className="text-cyan-300 font-semibold">hybrid cryptography</span>—combining classical and post-quantum algorithms to ensure security regardless of which algorithm might be broken first.
               </p>
               <div className="grid md:grid-cols-3 gap-6">
-                <div className="bg-gray-50 rounded-lg p-4 border border-gray-200">
-                  <h3 className="font-semibold text-gray-900 mb-3">Classical (RSA/ECDSA)</h3>
-                  <p className="text-sm text-gray-600 mb-3">
+                <div className="bg-white/5 rounded-lg p-4 border border-white/10">
+                  <h3 className="font-semibold text-white mb-3">Classical (RSA/ECDSA)</h3>
+                  <p className="text-sm text-gray-300 mb-3">
                     Proven, widely deployed, but vulnerable to future quantum computers.
                   </p>
-                  <p className="text-xs text-gray-500">Current standard</p>
+                  <p className="text-xs text-gray-400">Current standard</p>
                 </div>
-                <div className="bg-gray-50 rounded-lg p-4 border border-gray-200">
-                  <h3 className="font-semibold text-gray-900 mb-3">Post-Quantum (ML-KEM/ML-DSA)</h3>
-                  <p className="text-sm text-gray-600 mb-3">
+                <div className="bg-white/5 rounded-lg p-4 border border-white/10">
+                  <h3 className="font-semibold text-white mb-3">Post-Quantum (ML-KEM/ML-DSA)</h3>
+                  <p className="text-sm text-gray-300 mb-3">
                     Quantum-resistant, newly standardized, still being deployed.
                   </p>
-                  <p className="text-xs text-gray-500">Future standard</p>
+                  <p className="text-xs text-gray-400">Future standard</p>
                 </div>
-                <div className="bg-gray-50 rounded-lg p-4 border border-gray-200">
-                  <h3 className="font-semibold text-gray-900 mb-3">Hybrid Approach</h3>
-                  <p className="text-sm text-gray-600 mb-3">
+                <div className="bg-white/5 rounded-lg p-4 border border-white/10">
+                  <h3 className="font-semibold text-white mb-3">Hybrid Approach</h3>
+                  <p className="text-sm text-gray-300 mb-3">
                     Use both simultaneously for maximum security during transition.
                   </p>
-                  <p className="text-xs text-gray-500">Best practice now</p>
+                  <p className="text-xs text-gray-400">Best practice now</p>
                 </div>
               </div>
             </div>
           </Card>
 
           {/* Implementation Guide */}
-          <Card className="bg-white border border-gray-200 p-8 rounded-xl shadow-2xl">
-            <h2 className="text-2xl font-bold text-gray-900 mb-6">Implementation Roadmap</h2>
+          <Card className="backdrop-blur-md bg-white/10 border border-white/20 p-8 rounded-xl shadow-2xl">
+            <h2 className="text-2xl font-bold text-white mb-6">Implementation Roadmap</h2>
             <div className="space-y-4">
               <div className="flex gap-4">
                 <div className="flex-shrink-0 w-8 h-8 rounded-full bg-cyan-500/20 border border-cyan-500 flex items-center justify-center">
-                  <span className="text-[#6C5CE7] font-bold">1</span>
+                  <span className="text-cyan-300 font-bold">1</span>
                 </div>
                 <div>
-                  <h3 className="font-semibold text-gray-900 mb-1">2024-2025: Hybrid Deployment</h3>
-                  <p className="text-gray-600 text-sm">
+                  <h3 className="font-semibold text-white mb-1">2024-2025: Hybrid Deployment</h3>
+                  <p className="text-gray-300 text-sm">
                     Organizations begin deploying ML-KEM and ML-DSA alongside RSA/ECDSA in hybrid configurations.
                   </p>
                 </div>
               </div>
               <div className="flex gap-4">
                 <div className="flex-shrink-0 w-8 h-8 rounded-full bg-purple-500/20 border border-purple-500 flex items-center justify-center">
-                  <span className="text-[#6C5CE7] font-bold">2</span>
+                  <span className="text-purple-300 font-bold">2</span>
                 </div>
                 <div>
-                  <h3 className="font-semibold text-gray-900 mb-1">2025-2030: Transition Period</h3>
-                  <p className="text-gray-600 text-sm">
+                  <h3 className="font-semibold text-white mb-1">2025-2030: Transition Period</h3>
+                  <p className="text-gray-300 text-sm">
                     Post-quantum algorithms become mainstream. Legacy systems begin migration. Harvest Now, Decrypt Later attacks become a concern.
                   </p>
                 </div>
@@ -505,8 +494,8 @@ export default function LearnPQC() {
                   <span className="text-green-300 font-bold">3</span>
                 </div>
                 <div>
-                  <h3 className="font-semibold text-gray-900 mb-1">2030+: Post-Quantum Era</h3>
-                  <p className="text-gray-600 text-sm">
+                  <h3 className="font-semibold text-white mb-1">2030+: Post-Quantum Era</h3>
+                  <p className="text-gray-300 text-sm">
                     Post-quantum cryptography becomes the standard. Classical algorithms deprecated for sensitive applications.
                   </p>
                 </div>
