@@ -10,13 +10,15 @@
  */
 
 import { useState, useEffect } from 'react';
-import { Copy, RefreshCw, Lock, AlertTriangle, CheckCircle, Zap, Shield } from 'lucide-react';
+import { Copy, RefreshCw, Lock, AlertTriangle, CheckCircle, Zap, Shield, History } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card } from '@/components/ui/card';
 import { analyzePassword, getStrengthColor, getStrengthLabel } from '@/lib/passwordAnalyzer';
 import { generateMemorablePassword, calculateGeneratedPasswordEntropy } from '@/lib/passwordGenerator';
 import { checkBreachStatus } from '@/lib/breachDetector';
+import { addToHistory } from '@/lib/passwordHistory';
+import { PasswordHistory } from '@/components/PasswordHistory';
 import type { PasswordAnalysis } from '@/lib/passwordAnalyzer';
 import { toast } from 'sonner';
 
@@ -26,6 +28,8 @@ export default function Home() {
   const [generatedPassword, setGeneratedPassword] = useState('');
   const [copied, setCopied] = useState(false);
   const [checkingBreach, setCheckingBreach] = useState(false);
+  const [showHistory, setShowHistory] = useState(false);
+  const [historyRefresh, setHistoryRefresh] = useState(0);
 
   // Analyze password on input and check for breaches
   useEffect(() => {
@@ -53,6 +57,22 @@ export default function Home() {
       setAnalysis(null);
     }
   }, [password]);
+
+  // Save to history when analysis is complete
+  const handleSaveToHistory = () => {
+    if (!analysis) return;
+    
+    addToHistory(
+      analysis.score,
+      analysis.strength,
+      analysis.entropy,
+      analysis.isBreached || false,
+      analysis.breachCount || 0
+    );
+    
+    setHistoryRefresh(prev => prev + 1);
+    toast.success('Password analysis saved to history');
+  };
 
   // Generate new memorable password
   const handleGeneratePassword = () => {
@@ -91,20 +111,37 @@ export default function Home() {
       </div>
 
       {/* Main content */}
-      <div className="relative z-10 min-h-screen flex items-center justify-center p-4 md:p-8">
-        <div className="w-full max-w-6xl">
-          {/* Header */}
-          <div className="text-center mb-12">
-            <div className="flex items-center justify-center gap-3 mb-4">
-              <Lock className="w-8 h-8 text-cyan-400" />
-              <h1 className="text-4xl md:text-5xl font-bold text-white tracking-tight">
-                Quantum Identity Vault
-              </h1>
+      <div className="relative z-10 min-h-screen flex flex-col p-4 md:p-8">
+        <div className="w-full max-w-6xl mx-auto">
+          {/* Header with history toggle */}
+          <div className="flex items-center justify-between mb-8">
+            <div className="text-center flex-1">
+              <div className="flex items-center justify-center gap-3 mb-4">
+                <Lock className="w-8 h-8 text-cyan-400" />
+                <h1 className="text-4xl md:text-5xl font-bold text-white tracking-tight">
+                  Quantum Identity Vault
+                </h1>
+              </div>
+              <p className="text-lg text-gray-300 max-w-2xl mx-auto">
+                Is your password ready for the quantum era? Check your password privately in your browser and generate a stronger one.
+              </p>
             </div>
-            <p className="text-lg text-gray-300 max-w-2xl mx-auto">
-              Is your password ready for the quantum era? Check your password privately in your browser and generate a stronger one.
-            </p>
+            <Button
+              onClick={() => setShowHistory(!showHistory)}
+              variant="outline"
+              className="border-cyan-400/50 text-cyan-300 hover:bg-cyan-400/10 ml-4"
+            >
+              <History className="w-4 h-4 mr-2" />
+              {showHistory ? 'Hide' : 'History'}
+            </Button>
           </div>
+
+          {/* History Section */}
+          {showHistory && (
+            <div className="mb-12">
+              <PasswordHistory key={historyRefresh} onHistoryChange={() => setHistoryRefresh(prev => prev + 1)} />
+            </div>
+          )}
 
           {/* Main content grid */}
           <div className="grid md:grid-cols-2 gap-8 mb-12">
@@ -234,6 +271,15 @@ export default function Home() {
                           ))}
                         </ul>
                       </div>
+
+                      {/* Save to history button */}
+                      <Button
+                        onClick={handleSaveToHistory}
+                        className="w-full bg-gradient-to-r from-purple-500 to-cyan-500 hover:from-purple-600 hover:to-cyan-600 text-white font-semibold py-2 rounded-lg transition-all duration-200"
+                      >
+                        <History className="w-4 h-4 mr-2" />
+                        Save to History
+                      </Button>
                     </div>
                   )}
                 </div>
@@ -419,6 +465,10 @@ export default function Home() {
               <div className="flex gap-3 md:col-span-2">
                 <Shield className="w-5 h-5 text-cyan-400 flex-shrink-0 mt-0.5" />
                 <p><span className="font-semibold text-white">Breach checks private</span> — HIBP k-anonymity API means your full password hash is never sent</p>
+              </div>
+              <div className="flex gap-3 md:col-span-2">
+                <History className="w-5 h-5 text-purple-400 flex-shrink-0 mt-0.5" />
+                <p><span className="font-semibold text-white">History local only</span> — All password audit history is stored in your browser's localStorage, never sent anywhere</p>
               </div>
             </div>
           </Card>
