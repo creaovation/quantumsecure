@@ -128,6 +128,15 @@ export default function Home() {
               </p>
             </div>
             <div className="flex gap-2 ml-4 flex-shrink-0">
+              <Link href="/simulator">
+                <Button
+                  variant="outline"
+                  className="border-orange-400/50 text-orange-300 hover:bg-orange-400/10"
+                >
+                  <Zap className="w-4 h-4 mr-2" />
+                  Simulator
+                </Button>
+              </Link>
               <Link href="/learn">
                 <Button
                   variant="outline"
